@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidence Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---- Material 3 tokens (seed: teal #006A60) ---------------------------- */
+  :root {
+    color-scheme: light;
+    --primary: #006A60; --on-primary: #FFFFFF;
+    --primary-container: #74F8E5; --on-primary-container: #00201C;
+    --secondary: #4A635F; --on-secondary: #FFFFFF;
+    --secondary-container: #CCE8E2; --on-secondary-container: #05201C;
+    --tertiary: #456179; --tertiary-container: #CCE5FF; --on-tertiary-container: #001E31;
+    --error: #BA1A1A; --error-container: #FFDAD6; --on-error-container: #410002;
+    --surface: #F4FBF8; --on-surface: #161D1B; --on-surface-variant: #3F4947;
+    --surface-c-lowest: #FFFFFF; --surface-c-low: #EEF5F2; --surface-c: #E8EFEC;
+    --surface-c-high: #E3EAE7; --surface-c-highest: #DDE4E1;
+    --outline: #6F7977; --outline-variant: #BEC9C6;
+    --inverse-surface: #2B3230; --inverse-on-surface: #ECF2EF; --inverse-primary: #53DBC9;
+    --scrim: rgba(0,0,0,.32);
+    /* score bands, harmonised to the scheme (tone 40) */
+    --b5: #006D3A; --b4: #4C6700; --b3: #7A5900; --b2: #9A4523; --b1: #BA1A1A;
+    --b5c: #97F7B4; --b4c: #CBEE7E; --b3c: #FFDEA6; --b2c: #FFDBCD; --b1c: #FFDAD6;
+    --filler-bg: var(--error-container); --filler-fg: var(--on-error-container);
+    --hedge-bg: #FFDEA6; --hedge-fg: #261900;
+    --repeat-bg: var(--tertiary-container); --repeat-fg: var(--on-tertiary-container);
+    --elev-1: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+    --elev-3: 0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.3);
+    --ease: cubic-bezier(.2, 0, 0, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --primary: #53DBC9; --on-primary: #003731;
+      --primary-container: #005048; --on-primary-container: #74F8E5;
+      --secondary: #B1CCC6; --on-secondary: #1C3531;
+      --secondary-container: #334B47; --on-secondary-container: #CCE8E2;
+      --tertiary: #ADCAE6; --tertiary-container: #2D4960; --on-tertiary-container: #CCE5FF;
+      --error: #FFB4AB; --error-container: #93000A; --on-error-container: #FFDAD6;
+      --surface: #0E1513; --on-surface: #DDE4E1; --on-surface-variant: #BEC9C6;
+      --surface-c-lowest: #090F0E; --surface-c-low: #161D1B; --surface-c: #1A2120;
+      --surface-c-high: #252B2A; --surface-c-highest: #2F3634;
+      --outline: #899390; --outline-variant: #3F4947;
+      --inverse-surface: #DDE4E1; --inverse-on-surface: #2B3230; --inverse-primary: #006A60;
+      --b5: #7BDA9A; --b4: #B0D165; --b3: #F5BE48; --b2: #FFB596; --b1: #FFB4AB;
+      --b5c: #005229; --b4c: #384E00; --b3c: #5C4200; --b2c: #7B2E0E; --b1c: #93000A;
+      --hedge-bg: #5C4200; --hedge-fg: #FFDEA6;
+    }
+  }
+
+  /* ---- Base + type scale (M3) ------------------------------------------- */
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--surface); color: var(--on-surface);
+    font-family: "Google Sans Flex", "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 24px; letter-spacing: .5px;
+  }
+  .display-l { font-size: 57px; line-height: 64px; font-weight: 400; letter-spacing: -.25px; font-variation-settings: "opsz" 144; }
+  .headline-m { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0; }
+  .headline-s { font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
+  .title-l { font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
+  .title-m { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .label-l { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; }
+  .label-m { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; }
+  .body-m { font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .body-s { font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+  .muted { color: var(--on-surface-variant); }
+  h1, h2, h3, p { margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+  svg.i { width: 24px; height: 24px; fill: currentColor; flex: none; }
+  svg.i.s18 { width: 18px; height: 18px; }
+
+  /* ---- Top app bar ------------------------------------------------------- */
+  .appbar { position: sticky; top: 0; z-index: 5; background: var(--surface); transition: background .2s var(--ease); }
+  .appbar.scrolled { background: var(--surface-c); }
+  .appbar-in { max-width: 920px; margin: 0 auto; height: 64px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+  .appbar-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--primary-container); color: var(--on-primary-container); }
+
+  main { max-width: 920px; margin: 0 auto; padding: 8px 16px 96px; }
+
+  /* ---- State layers (hover/focus/press) ---------------------------------- */
+  .sl { position: relative; overflow: hidden; isolation: isolate; }
+  .sl::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none;
+    transition: opacity .15s var(--ease); border-radius: inherit; }
+  .sl:hover::after { opacity: .08; }
+  .sl:focus-visible::after, .sl:active::after { opacity: .12; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  /* ---- Buttons ----------------------------------------------------------- */
+  .btn { font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px;
+    height: 40px; padding: 0 24px; border-radius: 20px; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+  .btn.has-icon { padding-left: 16px; }
+  .btn.filled { background: var(--primary); color: var(--on-primary); }
+  .btn.filled:hover { box-shadow: var(--elev-1); }
+  .btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .btn.outlined { background: transparent; color: var(--primary); border: 1px solid var(--outline); }
+  .btn.text { background: transparent; color: var(--primary); padding: 0 12px; }
+  .btn:disabled { background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent);
+    box-shadow: none; cursor: default; border-color: transparent; }
+  .btn:disabled::after { display: none; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 20px; border: 0; background: transparent; color: var(--on-surface-variant);
+    display: inline-grid; place-items: center; cursor: pointer; flex: none; }
+  .btn input[type=file] { display: none; }
+
+  /* ---- Practice panel ---------------------------------------------------- */
+  .practice { background: var(--surface-c-low); border-radius: 28px; padding: 24px; display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px; gap: 24px 32px; align-items: start; }
+  .field { position: relative; display: flex; align-items: center; gap: 4px; }
+  .field select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 16px; letter-spacing: .5px; color: var(--on-surface);
+    width: 100%; min-width: 0; height: 56px; padding: 0 44px 0 16px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--outline); background: transparent; text-overflow: ellipsis; }
+  .field select:hover { border-color: var(--on-surface); }
+  .field select:focus { outline: none; border: 2px solid var(--primary); padding-left: 15px; }
+  .field .flabel { position: absolute; left: 12px; top: -8px; padding: 0 4px; background: var(--surface-c-low);
+    font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); pointer-events: none; }
+  .field select:focus ~ .flabel { color: var(--primary); }
+  .field .chev { position: absolute; right: 56px; pointer-events: none; color: var(--on-surface-variant); }
+  .field:not(.has-del) .chev { right: 12px; }
+  .qtext { margin-top: 24px; font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: 0;
+    font-variation-settings: "opsz" 96; text-wrap: balance; max-width: 22ch; min-height: 80px; }
+  .q-actions { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* the recorder: the one loud element */
+  .recorder { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 4px; }
+  .mic-wrap { position: relative; width: 168px; height: 168px; display: grid; place-items: center; }
+  .halo { position: absolute; inset: 0; border-radius: 50%; background: var(--primary-container); opacity: .55;
+    transform: scale(calc(.62 + var(--lvl, 0) * .38)); transition: transform .08s linear; }
+  .mic { position: relative; width: 104px; height: 104px; border-radius: 32px; border: 0; cursor: pointer;
+    background: var(--primary); color: var(--on-primary); box-shadow: var(--elev-3); display: grid; place-items: center;
+    transition: border-radius .35s var(--ease), background .2s var(--ease); }
+  .mic svg.i { width: 40px; height: 40px; }
+  .mic.recording { border-radius: 52px; background: var(--error); color: var(--on-primary); }
+  @media (prefers-color-scheme: dark) { .mic.recording { color: #690005; } }
+  .mic:disabled { opacity: .38; cursor: default; box-shadow: none; }
+  .timer { font-size: 45px; line-height: 52px; font-weight: 300; letter-spacing: 0; font-variant-numeric: tabular-nums;
+    font-variation-settings: "opsz" 144; }
+  .rec-hint { text-align: center; }
+
+  .after { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center;
+    border-top: 1px solid var(--outline-variant); padding-top: 20px; }
+  .after audio { flex: 1 1 260px; height: 40px; min-width: 0; }
+  .status { grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; }
+  .status.error { color: var(--error); }
+  .linear { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--secondary-container); overflow: hidden; position: relative; }
+  .linear::before { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; border-radius: 2px;
+    background: var(--primary); animation: indet 1.6s var(--ease) infinite; }
+  @keyframes indet { 0% { left: -40%; } 100% { left: 100%; } }
+
+  /* ---- Results ----------------------------------------------------------- */
+  .results { margin-top: 32px; display: grid; gap: 16px; }
+  .section-title { margin: 24px 4px 4px; }
+  .overall { background: var(--primary-container); color: var(--on-primary-container); border-radius: 28px; padding: 28px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; }
+  .ring { width: 148px; height: 148px; }
+  .verdict { margin-top: 4px; }
+  .overall .sub { margin-top: 8px; opacity: .8; }
+  .bars { margin-top: 20px; display: grid; gap: 10px; }
+  .barrow { display: grid; grid-template-columns: 116px minmax(0, 1fr) 32px; gap: 12px; align-items: center; }
+  /* M3 linear progress: active track, gap, inactive track, stop dot */
+  .track { position: relative; height: 4px; display: flex; gap: 4px; }
+  .track .act { height: 4px; border-radius: 2px; background: currentColor; }
+  .track .ina { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 24%, transparent); }
+  .track .stop { position: absolute; right: 0; top: 0; width: 4px; height: 4px; border-radius: 2px; background: currentColor; }
+
+  .params { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+  .pcard { background: var(--surface-c-lowest); border: 1px solid var(--outline-variant); border-radius: 12px; padding: 20px;
+    display: flex; flex-direction: column; gap: 12px; }
+  .pcard .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pscore { font-size: 36px; line-height: 44px; font-weight: 400; font-variant-numeric: tabular-nums; font-variation-settings: "opsz" 144; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; letter-spacing: .1px; width: fit-content; }
+  .chip .dot { width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .measures { display: grid; gap: 12px; padding-top: 4px; border-top: 1px solid var(--outline-variant); }
+  .measure { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-top: 12px; }
+  .measure .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .measure .track { grid-column: 1 / -1; margin-top: 6px; }
+  .tip { background: var(--tertiary-container); color: var(--on-tertiary-container); border-radius: 12px; padding: 12px 14px;
+    display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+
+  .fcard { background: var(--surface-c-highest); border-radius: 12px; padding: 20px; }
+  @media (prefers-color-scheme: dark) { .fcard { background: var(--surface-c-high); } }
+  svg.contour { width: 100%; height: 168px; display: block; margin-top: 12px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .transcript { margin-top: 12px; font-size: 16px; line-height: 30px; max-width: 72ch; }
+  .transcript mark { border-radius: 4px; padding: 1px 3px; }
+  .transcript mark.filler { background: var(--filler-bg); color: var(--filler-fg); text-decoration: line-through; }
+  .transcript mark.hedge { background: var(--hedge-bg); color: var(--hedge-fg); }
+  .transcript mark.repeat { background: var(--repeat-bg); color: var(--repeat-fg); }
+  .transcript .pause { color: var(--on-surface-variant); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-top: 20px; }
+  .stat { background: var(--surface-c-lowest); border-radius: 12px; padding: 10px 12px; }
+  @media (prefers-color-scheme: dark) { .stat { background: var(--surface-c); } }
+  .stat b { display: block; font-size: 22px; line-height: 28px; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  /* rubric as an expandable list */
+  details.rubric { margin-top: 32px; background: var(--surface-c-low); border-radius: 16px; }
+  details.rubric > summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: 16px; }
+  details.rubric > summary::-webkit-details-marker { display: none; }
+  details.rubric[open] > summary svg { transform: rotate(180deg); }
+  details.rubric > summary svg { transition: transform .25s var(--ease); }
+  .rubric-body { padding: 0 20px 20px; }
+  .rtable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .rtable th, .rtable td { text-align: left; vertical-align: top; padding: 10px 8px; border-top: 1px solid var(--outline-variant); }
+  .rtable th { font-weight: 500; color: var(--on-surface-variant); border-top: 0; }
+  .rtable td:first-child { font-weight: 500; white-space: nowrap; }
+  .scroll-x { overflow-x: auto; }
+
+  /* ---- Dialogs + snackbar ------------------------------------------------ */
+  dialog { border: 0; padding: 24px; border-radius: 28px; width: min(560px, calc(100vw - 48px));
+    background: var(--surface-c-high); color: var(--on-surface); }
+  dialog::backdrop { background: var(--scrim); }
+  dialog[open] { animation: dlg .3s var(--ease); }
+  @keyframes dlg { from { opacity: 0; transform: translateY(-12px) scale(.98); } }
+  dialog h2 { margin-bottom: 16px; }
+  .tf { position: relative; margin-top: 8px; }
+  .tf textarea { font: inherit; font-size: 16px; width: 100%; min-height: 112px; resize: vertical; padding: 16px; border-radius: 4px;
+    border: 1px solid var(--outline); background: transparent; color: var(--on-surface); }
+  .tf textarea:focus { outline: none; border: 2px solid var(--primary); padding: 15px; }
+  .tf label { position: absolute; left: 12px; top: -8px; padding: 0 4px; background: var(--surface-c-high);
+    font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+  .tf textarea:focus + label { color: var(--primary); }
+  .supporting { display: flex; justify-content: space-between; padding: 4px 16px 0; }
+  .supporting.err { color: var(--error); }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  .snackbar { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+    background: var(--inverse-surface); color: var(--inverse-on-surface); border-radius: 4px; padding: 14px 16px;
+    min-width: 288px; max-width: calc(100vw - 32px); box-shadow: var(--elev-3); z-index: 20;
+    transition: transform .3s var(--ease), opacity .3s var(--ease); }
+  .snackbar.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (max-width: 720px) {
+    .practice { grid-template-columns: 1fr; padding: 20px; border-radius: 24px; }
+    .qtext { font-size: 26px; line-height: 34px; min-height: 0; }
+    .recorder { border-top: 1px solid var(--outline-variant); padding-top: 20px; }
+    .overall { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; padding: 24px 20px; }
+    .bars { justify-self: stretch; text-align: left; }
+    .barrow { grid-template-columns: 96px minmax(0, 1fr) 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-eq" viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+</svg>
+
+<header class="appbar" id="appbar">
+  <div class="appbar-in">
+    <div class="appbar-mark"><svg class="i"><use href="#i-eq"/></svg></div>
+    <h1 class="title-l">Confidence Coach</h1>
+  </div>
+</header>
+
+<main>
+  <section class="practice" aria-label="Practice">
+    <div>
+      <div class="field" id="qfield">
+        <select id="qpick" aria-label="Practice question"></select>
+        <span class="flabel">Practice question</span>
+        <svg class="i chev"><use href="#i-expand"/></svg>
+        <button id="delQBtn" type="button" class="icon-btn sl hidden" title="Delete this question" aria-label="Delete this question">
+          <svg class="i"><use href="#i-delete"/></svg>
+        </button>
+      </div>
+      <p class="qtext" id="qtext"></p>
+      <div class="q-actions">
+        <button id="addQBtn" type="button" class="btn tonal has-icon sl"><svg class="i s18"><use href="#i-add"/></svg>Add your own question</button>
+        <label class="btn outlined has-icon sl" tabindex="0" id="uploadLbl"><svg class="i s18"><use href="#i-upload"/></svg>Upload a recording
+          <input type="file" id="fileIn" accept="audio/*,video/webm,.m4a,.wav,.mp3,.aiff"></label>
+      </div>
+    </div>
+
+    <div class="recorder">
+      <div class="mic-wrap" id="micWrap">
+        <div class="halo"></div>
+        <button id="recBtn" class="mic sl" aria-label="Start recording"><svg class="i"><use href="#i-mic"/></svg></button>
+      </div>
+      <div class="timer" id="timer">0:00</div>
+      <p class="rec-hint body-m muted" id="recHint">Tap to record · up to 3 min</p>
+    </div>
+
+    <div class="after hidden" id="after">
+      <audio id="player" controls></audio>
+      <button id="analyzeBtn" class="btn filled has-icon sl"><svg class="i s18"><use href="#i-eq"/></svg>Score my answer</button>
+    </div>
+    <div class="linear hidden" id="progress" role="progressbar" aria-label="Scoring"></div>
+    <div class="status body-m muted" id="status"><svg class="i s18" style="margin-top:1px"><use href="#i-info"/></svg>
+      <span id="statusText">Aim for 1–3 minutes. Answers under 30 seconds skip the pace-consistency check.</span></div>
+  </section>
+
+  <div id="results" class="results hidden">
+    <section class="overall" aria-label="Overall score">
+      <svg class="ring" viewBox="0 0 148 148" id="ring"></svg>
+      <div>
+        <p class="label-l" style="opacity:.8">Overall delivery</p>
+        <p class="headline-m verdict" id="verdict"></p>
+        <p class="body-m sub" id="verdictSub"></p>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+
+    <h2 class="title-l section-title">Your five scores</h2>
+    <div class="params" id="params"></div>
+
+    <h2 class="title-l section-title">How your voice moved</h2>
+    <section class="fcard">
+      <p class="body-m muted">Pitch is the line, loudness is the shaded area. Flat lines mean a monotone stretch; dips at the end of a phrase mean trailing off.</p>
+      <svg class="contour" id="contour" preserveAspectRatio="none" role="img" aria-label="Pitch and loudness over time"></svg>
+      <div class="legend body-s muted">
+        <span><i style="background: var(--primary)"></i>Pitch</span>
+        <span><i style="background: var(--outline-variant)"></i>Loudness</span>
+      </div>
+    </section>
+
+    <h2 class="title-l section-title">What you said</h2>
+    <section class="fcard">
+      <div class="legend body-s muted" style="margin-top:0">
+        <span><i style="background: var(--filler-bg)"></i>Filler</span>
+        <span><i style="background: var(--hedge-bg)"></i>Hedge</span>
+        <span><i style="background: var(--repeat-bg)"></i>Repeat</span>
+        <span>[1.8s] pause over 1 second</span>
+      </div>
+      <div class="transcript" id="transcript"></div>
+      <div class="stats" id="stats"></div>
+      <p class="body-s muted" id="notes" style="margin-top:12px"></p>
+    </section>
+  </div>
+
+  <details class="rubric" id="rubricBox">
+    <summary class="sl"><span class="title-m">How answers are scored</span><svg class="i"><use href="#i-expand"/></svg></summary>
+    <div class="rubric-body" id="rubric"></div>
+  </details>
+</main>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form method="dialog" id="addQForm">
+    <h2 class="headline-s" id="addTitle">Add your own question</h2>
+    <p class="body-m muted">It's saved to "My questions" so you can practise it again.</p>
+    <div class="tf" style="margin-top:20px">
+      <textarea id="newQ" maxlength="500" required placeholder="e.g. Why do you want this role?"></textarea>
+      <label for="newQ">Question</label>
+    </div>
+    <div class="supporting body-s muted" id="qMsgRow"><span id="qMsg"></span><span id="qCount">0 / 500</span></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn text sl" id="cancelQ">Cancel</button>
+      <button type="submit" class="btn text sl" id="saveQ" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delDlg" aria-labelledby="delTitle">
+  <h2 class="headline-s" id="delTitle">Delete this question?</h2>
+  <p class="body-m muted" id="delText"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn text sl" id="delCancel">Cancel</button>
+    <button type="button" class="btn text sl" id="delConfirm">Delete</button>
+  </div>
+</dialog>
+
+<div class="snackbar body-m" id="snackbar" role="status" aria-live="polite"></div>
+
+<script>
+const QUESTIONS = [
+  "Tell me about a time you led a project under a tight deadline.",
+  "Describe a conflict with a colleague and how you resolved it.",
+  "Tell me about a time you failed. What did you learn?",
+  "Give an example of a decision you made with incomplete information.",
+  "Tell me about a time you influenced someone without authority.",
+  "Describe your proudest professional achievement.",
+];
+const BAND = (b) => b ? { fg: `var(--b${b})`, bg: `var(--b${b}c)` } : { fg: "var(--outline)", bg: "var(--surface-c-high)" };
+const SHORT_UNIT = { "%": "%", "per 100 words": "/100w", "per min": "/min", "words/min": " wpm", "semitones": " st", "dB": " dB" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// app bar tint on scroll
+addEventListener("scroll", () => $("appbar").classList.toggle("scrolled", scrollY > 4), { passive: true });
+
+let snackTimer;
+function snack(msg) {
+  const s = $("snackbar"); s.textContent = msg; s.classList.add("show");
+  clearTimeout(snackTimer); snackTimer = setTimeout(() => s.classList.remove("show"), 3200);
+}
+
+// --- Question picker: built-in bank + your own (saved on the server) --------
+const qpick = $("qpick");
+let myQuestions = [];
+const shorten = (t) => (t.length > 64 ? t.slice(0, 61) + "…" : t);
+
+function buildPicker(selectValue) {
+  qpick.innerHTML = "";
+  const mine = document.createElement("optgroup"); mine.label = "My questions";
+  myQuestions.forEach((q) => mine.appendChild(new Option(shorten(q.text), "my:" + q.id)));
+  const bank = document.createElement("optgroup"); bank.label = "Question bank";
+  QUESTIONS.forEach((q, i) => bank.appendChild(new Option(shorten(q), "bank:" + i)));
+  if (myQuestions.length) qpick.appendChild(mine);
+  qpick.appendChild(bank);
+  if (selectValue && [...qpick.options].some((o) => o.value === selectValue)) qpick.value = selectValue;
+  setQ();
+}
+function currentQuestion() {
+  const [kind, id] = qpick.value.split(":");
+  return kind === "my" ? myQuestions.find((q) => q.id === id)?.text : QUESTIONS[+id];
+}
+function setQ() {
+  $("qtext").textContent = currentQuestion() || "";
+  const mine = qpick.value.startsWith("my:");
+  $("delQBtn").classList.toggle("hidden", !mine);
+  $("qfield").classList.toggle("has-del", mine);
+}
+qpick.onchange = setQ;
+buildPicker();
+fetch("/api/questions").then((r) => r.json()).then((qs) => {
+  myQuestions = qs;
+  buildPicker(qs.length ? "my:" + qs[qs.length - 1].id : undefined);
+}).catch(() => {});
+
+const addDlg = $("addDlg"), delDlg = $("delDlg");
+$("newQ").oninput = () => { $("qCount").textContent = `${$("newQ").value.length} / 500`; $("qMsg").textContent = ""; $("qMsgRow").classList.remove("err"); };
+$("addQBtn").onclick = () => { $("newQ").value = ""; $("newQ").oninput(); addDlg.showModal(); $("newQ").focus(); };
+$("cancelQ").onclick = () => addDlg.close();
+$("addQForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("newQ").value.trim();
+  const fail = (m) => { $("qMsg").textContent = m; $("qMsgRow").classList.add("err"); };
+  if (text.length < 5) return fail("Type the full question.");
+  $("saveQ").disabled = true;
+  try {
+    const res = await fetch("/api/questions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const q = await res.json();
+    if (!res.ok) throw new Error(q.detail || "Couldn't save the question. Try again.");
+    if (!myQuestions.some((x) => x.id === q.id)) myQuestions.push(q);
+    buildPicker("my:" + q.id);
+    addDlg.close(); snack("Question saved");
+  } catch (err) { fail(err.message); }
+  finally { $("saveQ").disabled = false; }
+};
+$("delQBtn").onclick = () => {
+  const q = myQuestions.find((x) => x.id === qpick.value.slice(3));
+  if (!q) return;
+  $("delText").textContent = `"${q.text}" will be removed from My questions.`;
+  delDlg.showModal();
+};
+$("delCancel").onclick = () => delDlg.close();
+$("delConfirm").onclick = async () => {
+  const id = qpick.value.slice(3);
+  const res = await fetch("/api/questions/" + id, { method: "DELETE" });
+  delDlg.close();
+  if (res.ok) { myQuestions = myQuestions.filter((x) => x.id !== id); buildPicker(); snack("Question deleted"); }
+  else snack("Couldn't delete the question. Try again.");
+};
+$("uploadLbl").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileIn").click(); } };
+
+// --- Recording -------------------------------------------------------------
+let recorder = null, chunks = [], blob = null, blobName = "answer.webm", tick = null, startT = 0, stream = null, raf = null;
+const MAX_SECONDS = 180;
+
+function fmt(s) { s = Math.floor(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function status(msg, isErr = false) { $("statusText").textContent = msg; $("status").className = "status body-m " + (isErr ? "error" : "muted"); }
+function setMic(recording) {
+  const b = $("recBtn");
+  b.classList.toggle("recording", recording);
+  b.innerHTML = `<svg class="i"><use href="#i-${recording ? "stop" : "mic"}"/></svg>`;
+  b.setAttribute("aria-label", recording ? "Stop recording" : "Start recording");
+  $("recHint").textContent = recording ? "Recording · tap to stop" : (blob ? "Tap to record again" : "Tap to record · up to 3 min");
+}
+
+$("recBtn").onclick = async () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } });
+  } catch (e) {
+    status("Microphone access is blocked. Allow it in your browser's site settings, or upload a recording instead.", true);
+    return;
+  }
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  blobName = mime.includes("mp4") ? "answer.m4a" : "answer.webm";
+  chunks = [];
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    clearInterval(tick); cancelAnimationFrame(raf); $("micWrap").style.setProperty("--lvl", 0);
+    stream.getTracks().forEach((t) => t.stop());
+    blob = new Blob(chunks, { type: recorder.mimeType });
+    setMic(false); showReady();
+  };
+  // the halo follows your voice level
+  const ctx = new AudioContext(); const src = ctx.createMediaStreamSource(stream);
+  const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  const buf = new Float32Array(an.fftSize);
+  const draw = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
+    $("micWrap").style.setProperty("--lvl", Math.min(1, Math.sqrt(s / buf.length) * 5).toFixed(3)); raf = requestAnimationFrame(draw); };
+  draw();
+  recorder.start(250); startT = performance.now();
+  setMic(true);
+  $("after").classList.add("hidden");
+  status("Recording. Answer the question out loud.");
+  tick = setInterval(() => { const s = (performance.now() - startT) / 1000; $("timer").textContent = fmt(s);
+    if (s >= MAX_SECONDS) recorder.stop(); }, 200);
+};
+
+$("fileIn").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  blob = f; blobName = f.name; $("timer").textContent = "0:00"; showReady(`Loaded ${f.name}. Listen back if you like, then score it.`);
+  setMic(false);
+};
+
+function showReady(msg) {
+  $("player").src = URL.createObjectURL(blob);
+  $("after").classList.remove("hidden"); $("analyzeBtn").disabled = false;
+  status(msg || "Recorded. Listen back if you like, then score it.");
+}
+
+$("analyzeBtn").onclick = async () => {
+  if (!blob) return;
+  $("analyzeBtn").disabled = true; $("recBtn").disabled = true; $("progress").classList.remove("hidden");
+  status("Scoring your answer: transcribing, then measuring pitch, loudness and pace. This takes 20–60 seconds.");
+  const fd = new FormData(); fd.append("audio", blob, blobName);
+  try {
+    const res = await fetch("/api/analyze", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Scoring failed. Try recording again.");
+    render(data); status("Scored. Your results are below.");
+    $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  } catch (e) { status(e.message, true); }
+  finally { $("analyzeBtn").disabled = false; $("recBtn").disabled = false; $("progress").classList.add("hidden"); }
+};
+
+// --- Results ---------------------------------------------------------------
+function ring(score, band) {
+  // M3 circular progress: active arc + gap + track
+  const r = 64, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, (score ?? 0) / 100));
+  const gap = 10, act = Math.max(0, c * f - gap / 2), rest = Math.max(0, c * (1 - f) - gap * 1.5);
+  return `<circle cx="74" cy="74" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"
+      stroke-dasharray="${rest} ${c}" stroke-dashoffset="${-(c * f + gap)}" transform="rotate(-90 74 74)"/>
+    <circle cx="74" cy="74" r="${r}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"
+      stroke-dasharray="${act} ${c}" transform="rotate(-90 74 74)"/>
+    <text x="74" y="72" text-anchor="middle" dominant-baseline="middle" fill="currentColor"
+      style="font-size:48px;font-weight:400;font-variation-settings:'opsz' 144">${score ?? "–"}</text>
+    <text x="74" y="106" text-anchor="middle" fill="currentColor" opacity=".75" style="font-size:12px;letter-spacing:.4px">out of 100</text>`;
+}
+function track(score, color) {
+  const w = Math.max(0, Math.min(100, score ?? 0));
+  return `<div class="track" style="color:${color}" role="img" aria-label="${score ?? 0} out of 100">
+    ${w > 0 ? `<div class="act" style="width:calc(${w}% - 4px)"></div>` : ""}${w < 100 ? `<div class="ina"></div><span class="stop"></span>` : ""}</div>`;
+}
+
+function render(d) {
+  const R = d.rubric;
+  $("results").classList.remove("hidden");
+  $("ring").innerHTML = ring(R.overall, R.overall_band);
+  const scored = R.parameters.filter((p) => p.score != null).sort((a, b) => b.score - a.score);
+  const best = scored[0], worst = scored[scored.length - 1];
+  $("verdict").textContent = R.overall == null ? "Not enough speech to score" : `${R.overall_label} · band ${R.overall_band} of 5`;
+  $("verdictSub").textContent = R.overall == null ? "" : `Strongest: ${best.name}. Biggest gain available: ${worst.name}.`;
+  $("bars").innerHTML = R.parameters.map((p) => `<div class="barrow"><span class="label-l">${esc(p.name)}</span>
+    ${track(p.score, "currentColor")}<span class="label-l num" style="text-align:right">${p.score ?? "–"}</span></div>`).join("");
+
+  $("params").innerHTML = R.parameters.map((p) => {
+    const c = BAND(p.band);
+    return `<article class="pcard">
+      <div class="head">
+        <div><h3 class="title-m">${esc(p.name)}</h3><p class="body-s muted" style="margin-top:2px">${esc(p.question)}</p></div>
+        <span class="pscore">${p.score ?? "–"}</span>
+      </div>
+      <span class="chip" style="background:${c.bg};color:${c.fg}">
+        ${p.band ? `<span class="dot" style="background:${c.fg};color:${c.bg}">${p.band}</span>` : ""}${esc(p.label)}</span>
+      ${p.descriptor ? `<p class="body-m">${esc(p.descriptor)}</p>` : ""}
+      <div class="measures">
+        ${p.submetrics.map((s) => `<div class="measure">
+          <span class="body-m">${esc(s.name)}</span>
+          <span class="label-l val">${s.value == null ? "–" : (s.unit === "words/min" ? Math.round(s.value) : s.value.toFixed(1)) + (SHORT_UNIT[s.unit] ?? "")}</span>
+          <span class="body-s muted">Full marks: ${esc(s.target)}</span>
+          <span class="body-s muted val">${s.score == null ? "not scored" : s.score + " / 100"}</span>
+          ${s.score == null ? "" : track(s.score, BAND(scoreBand(s.score)).fg)}
+        </div>`).join("")}
+      </div>
+      ${p.tip ? `<div class="tip body-m"><svg class="i s18" style="margin-top:1px"><use href="#i-bulb"/></svg><span>${esc(p.tip)}</span></div>` : ""}
+      <p class="body-s muted">Counts for ${Math.round(p.weight * 100)}% of the overall score</p>
+    </article>`;
+  }).join("");
+
+  const pauseAfter = new Map(d.pauses.map((p) => [p.after, p.length]));
+  $("transcript").innerHTML = d.words.map((w) => {
+    const cls = w.tags.includes("filler") ? "filler" : w.tags.includes("repeat") ? "repeat" : w.tags.includes("hedge") ? "hedge" : "";
+    const word = cls ? `<mark class="${cls}">${esc(w.text)}</mark>` : esc(w.text);
+    const p = pauseAfter.get(w.end);
+    return word + (p ? ` <span class="pause">[${p}s]</span>` : "");
+  }).join(" ");
+  const c = d.counts;
+  const stat = (label, v) => `<div class="stat"><span class="body-s muted">${label}</span><b>${v}</b></div>`;
+  $("stats").innerHTML = stat("Length", fmt(d.duration)) + stat("Words", c.words) + stat("Fillers", c.fillers) +
+    stat("Hedges", c.hedges) + stat("Long pauses", c.long_pauses) + stat("Repeats", c.repeats) +
+    (d.pitch.median_hz ? stat("Typical pitch", Math.round(d.pitch.median_hz) + " Hz") : "");
+  $("notes").textContent = d.notes.length ? d.notes.join(" ") : "";
+
+  drawContour(d.contour, d.duration);
+}
+function scoreBand(s) { return s >= 85 ? 5 : s >= 70 ? 4 : s >= 55 ? 3 : s >= 40 ? 2 : 1; }
+
+function drawContour(pts, dur) {
+  const svg = $("contour"); const W = 1000, H = 168, pad = 6;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const f0s = pts.map((p) => p.f0).filter((v) => v != null);
+  const dbs = pts.map((p) => p.db).filter((v) => v != null);
+  if (!f0s.length) { svg.innerHTML = ""; return; }
+  const fmin = Math.min(...f0s) * 0.95, fmax = Math.max(...f0s) * 1.05;
+  const dmin = Math.max(Math.min(...dbs), Math.max(...dbs) - 50), dmax = Math.max(...dbs);
+  const x = (t) => (t / dur) * W;
+  const yf = (v) => H - pad - ((v - fmin) / (fmax - fmin)) * (H - 2 * pad);
+  const yd = (v) => H - ((Math.max(v, dmin) - dmin) / (dmax - dmin)) * (H - 2 * pad);
+  let area = `M0 ${H}`; pts.forEach((p) => { if (p.db != null) area += ` L${x(p.t)} ${yd(p.db)}`; }); area += ` L${W} ${H} Z`;
+  let line = "", pen = false;
+  pts.forEach((p) => { if (p.f0 == null) { pen = false; return; } line += `${pen ? "L" : "M"}${x(p.t)} ${yf(p.f0)} `; pen = true; });
+  const ticks = [];
+  for (let t = 0; t <= dur; t += dur > 90 ? 30 : 10) ticks.push(`<line x1="${x(t)}" x2="${x(t)}" y1="18" y2="${H}" stroke="var(--outline-variant)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <text x="${x(t) + 6}" y="13" style="fill:var(--on-surface-variant);font-size:12px">${fmt(t)}</text>`);
+  svg.innerHTML = `<path d="${area}" fill="var(--outline-variant)" opacity=".55"/>${ticks.join("")}
+    <path d="${line}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+}
+
+// --- Rubric reference --------------------------------------------------------
+fetch("/api/rubric").then((r) => r.json()).then((rb) => {
+  const range = (b) => b.band === 5 ? `${b.min}–100` : `${b.min}–${rb.bands.find((x) => x.band === b.band + 1).min - 1}`;
+  $("rubric").innerHTML = `<p class="body-m muted" style="max-width:72ch">Each parameter gets 0–100 from the measures below, then a band from 1 to 5. The overall score is the weighted average of the five.</p>
+    <div class="scroll-x" style="margin-top:12px"><table class="rtable">
+      <tr><th>Parameter</th>${rb.bands.map((b) => `<th><span class="chip" style="height:28px;background:${BAND(b.band).bg};color:${BAND(b.band).fg}">
+        <span class="dot" style="background:${BAND(b.band).fg};color:${BAND(b.band).bg}">${b.band}</span>${esc(b.label)}</span>
+        <div class="body-s" style="margin-top:4px">${range(b)}</div></th>`).join("")}</tr>
+      ${rb.parameters.map((p) => `<tr><td>${esc(p.name)}<div class="body-s muted">${Math.round(p.weight * 100)}% of overall</div></td>
+        ${[5, 4, 3, 2, 1].map((b) => `<td>${esc(p.bands[b])}</td>`).join("")}</tr>`).join("")}
+    </table></div>
+    <h3 class="title-m" style="margin-top:24px">What's measured</h3>
+    <div class="scroll-x"><table class="rtable" style="margin-top:4px">
+      <tr><th>Parameter</th><th>Measure</th><th>Full marks at</th></tr>
+      ${rb.parameters.flatMap((p) => p.submetrics.map((s, i) => `<tr><td>${i ? "" : esc(p.name)}</td><td>${esc(s.name)}</td><td>${esc(s.target)}</td></tr>`)).join("")}
+    </table></div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "confidence-coach"
+dynamic = ["version"]
+description = "Record a spoken answer and get a 1-5 rubric score for confidence, authority, fluency, pace and vocal variety. Runs locally."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "av>=14",
+  "fastapi>=0.110",
+  "faster-whisper>=1.1",
+  "numpy>=1.26",
+  "praat-parselmouth>=0.4.4",
+  "python-multipart>=0.0.9",
+  "uvicorn>=0.29",
+]
+keywords = ["speech", "public speaking", "interview practice", "voice analysis", "whisper"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Environment :: Web Environment",
+  "Intended Audience :: End Users/Desktop",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+[project.scripts]
+confidence-coach = "confidence_coach.__main__:main"
+
+[tool.setuptools]
+packages = ["confidence_coach"]
+
+[tool.setuptools.dynamic]
+version = { attr = "confidence_coach.__version__" }
+
+[tool.setuptools.package-data]
+confidence_coach = ["static/*"]
