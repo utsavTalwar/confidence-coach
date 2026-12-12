@@ -9,7 +9,7 @@ It's free, open source (MIT), and runs **entirely on your own computer**. Your r
 You need **Python 3.10 or newer** ([download](https://www.python.org/downloads/)). Then, in a terminal:
 
 ```bash
-pip install git+https://github.com/sterbon/confidence-coach.git
+pip install git+https://github.com/utsavTalwar/confidence-coach.git
 confidence-coach
 ```
 
@@ -26,7 +26,7 @@ confidence-coach --no-browser      # don't open a browser tab
 ### With Docker
 
 ```bash
-docker build -t confidence-coach https://github.com/sterbon/confidence-coach.git
+docker build -t confidence-coach https://github.com/utsavTalwar/confidence-coach.git
 docker run -p 8765:8765 -v confidence-coach-data:/data confidence-coach
 ```
 
@@ -35,7 +35,7 @@ Then open http://localhost:8765. The volume keeps your saved questions and the d
 ### From a clone (for development)
 
 ```bash
-git clone https://github.com/sterbon/confidence-coach.git
+git clone https://github.com/utsavTalwar/confidence-coach.git
 cd confidence-coach
 python3 -m venv .venv && .venv/bin/pip install -e .
 .venv/bin/confidence-coach
