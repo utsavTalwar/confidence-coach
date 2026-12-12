@@ -13,15 +13,16 @@ import uuid
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
+from . import llm, settings
 from .analyzer import AnalysisError, analyze, get_model
+from .coach import CONTENT_PARAMETERS, SYSTEM_PROMPT, CoachReport, CoachRequest, build_prompt, finalize
 from .rubric import rubric_reference, score_all
 
 STATIC = Path(__file__).parent / "static"
 MAX_BYTES = 50 * 1024 * 1024
-DATA_DIR = Path(os.environ.get("COACH_DATA_DIR") or Path.home() / ".confidence-coach")
-QUESTIONS_FILE = DATA_DIR / "questions.json"
+QUESTIONS_FILE = settings.DATA_DIR / "questions.json"
 _q_lock = threading.Lock()
 
 app = FastAPI(title="Confidence Coach")
@@ -119,3 +120,74 @@ def delete_question(qid: str) -> dict:
             raise HTTPException(404, "Question not found.")
         _save_questions(kept)
     return {"ok": True}
+
+
+
+# --- AI coach: settings, connection tests, model downloads, coaching ----------
+
+@app.get("/api/llm/settings")
+def get_llm_settings() -> dict:
+    return settings.public_view()
+
+
+@app.put("/api/llm/settings")
+def put_llm_settings(patch: dict) -> dict:
+    try:
+        return settings.public_view(settings.update(patch))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+def _candidate(provider: str, overrides: dict | None) -> dict:
+    """Saved config for a provider, with unsaved form values from the page on top."""
+    cfg = dict(settings.load()[provider])
+    for k, v in (overrides or {}).items():
+        if k in cfg and isinstance(v, str) and (v.strip() or k != "api_key"):
+            cfg[k] = v.strip().rstrip("/") if k.endswith("url") else v.strip()
+    return cfg
+
+
+class TestRequest(BaseModel):
+    provider: str
+    config: dict = {}
+
+
+@app.post("/api/llm/test")
+async def test_llm(req: TestRequest) -> dict:
+    if req.provider not in ("ollama", "claude", "openai"):
+        raise HTTPException(400, "Unknown provider.")
+    return await run_in_threadpool(llm.test, req.provider, _candidate(req.provider, req.config))
+
+
+class PullRequest(BaseModel):
+    url: str = ""
+    model: str
+
+
+@app.post("/api/llm/ollama/pull")
+def pull_ollama_model(req: PullRequest) -> StreamingResponse:
+    url = (req.url or settings.load()["ollama"]["url"]).rstrip("/")
+    return StreamingResponse(llm.ollama_pull(url, req.model.strip()), media_type="application/x-ndjson")
+
+
+@app.get("/api/coach/rubric")
+def coach_rubric() -> dict:
+    return {"parameters": CONTENT_PARAMETERS}
+
+
+@app.post("/api/coach")
+async def coach_endpoint(req: CoachRequest) -> dict:
+    cfg = settings.load()
+    provider = cfg["provider"]
+    if provider in (None, "none"):
+        raise HTTPException(409, "The AI coach is off. Turn it on in Coach settings.")
+    if len(req.words) < 8:
+        raise HTTPException(422, "Not enough words to coach.")
+    try:
+        report = await run_in_threadpool(llm.generate, provider, cfg[provider], SYSTEM_PROMPT, build_prompt(req), CoachReport)
+    except llm.LLMError as e:
+        raise HTTPException(502, str(e))
+    out = finalize(report, req)
+    out["provider"] = provider
+    out["model"] = cfg[provider]["model"]
+    return out

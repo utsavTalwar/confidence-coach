@@ -238,6 +238,65 @@
     transition: transform .3s var(--ease), opacity .3s var(--ease); }
   .snackbar.show { transform: translate(-50%, 0); opacity: 1; }
 
+
+  /* ---- AI coach: setup dialog -------------------------------------------- */
+  .appbar-in h1 { flex: 1; }
+  .coach-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border-radius: 8px;
+    border: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface-variant); font: inherit;
+    font-size: 14px; font-weight: 500; letter-spacing: .1px; cursor: pointer; }
+  .coach-chip.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+  dialog.wide { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; }
+  dialog.wide .dlg-in { padding: 24px; overflow-y: auto; max-height: calc(100vh - 48px - 72px); }
+  dialog.wide .dlg-actions { margin: 0; padding: 16px 24px; border-top: 1px solid var(--outline-variant); align-items: center; }
+  dialog.wide .dlg-actions .grow { flex: 1; }
+  .opts { display: grid; gap: 8px; margin-top: 20px; }
+  .opt { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; padding: 14px 16px; border-radius: 16px;
+    border: 1px solid var(--outline-variant); cursor: pointer; background: var(--surface-c-low); }
+  .opt:has(input:checked) { border: 2px solid var(--primary); padding: 13px 15px; background: var(--surface-c-lowest); }
+  .opt input { margin: 3px 0 0; width: 20px; height: 20px; accent-color: var(--primary); }
+  .opt .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .badge { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .4px; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-c-highest); color: var(--on-surface-variant); }
+  .badge.good { background: var(--b5c); color: var(--b5); }
+  .panel { margin: 4px 0 0 34px; display: grid; gap: 16px; padding: 8px 0 4px; }
+  .tf input, .tf select { font: inherit; font-size: 16px; width: 100%; height: 56px; padding: 0 16px; border-radius: 4px;
+    border: 1px solid var(--outline); background: transparent; color: var(--on-surface); }
+  .tf input:focus, .tf select:focus { outline: none; border: 2px solid var(--primary); padding: 0 15px; }
+  .tf input:focus + label, .tf select:focus + label { color: var(--primary); }
+  .tf .help { padding: 4px 16px 0; }
+  .models { display: grid; gap: 6px; }
+  .mrow { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px;
+    background: var(--surface-c); }
+  .mrow input { width: 18px; height: 18px; accent-color: var(--primary); margin: 0; }
+  .mrow .pbar { grid-column: 2 / -1; }
+  .test-msg { display: flex; gap: 8px; align-items: flex-start; }
+  .test-msg.ok { color: var(--b5); } .test-msg.err { color: var(--error); }
+  .linear.det::before { animation: none; left: 0; width: var(--p, 0%); transition: width .2s linear; }
+
+  /* ---- AI coach: results ------------------------------------------------- */
+  .coach { background: var(--surface-c-low); border-radius: 28px; padding: 24px; display: grid; gap: 16px; }
+  .coach-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .coach-head .grow { flex: 1; min-width: 200px; }
+  .cscore { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; font-size: 32px; font-weight: 400;
+    font-variant-numeric: tabular-nums; font-variation-settings: "opsz" 144; flex: none; }
+  .cparams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .cparam { background: var(--surface-c-lowest); border-radius: 16px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+  .cparam .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .quote { font-size: 14px; line-height: 20px; color: var(--on-surface-variant); border-left: 3px solid var(--outline-variant);
+    padding-left: 10px; font-style: italic; }
+  .clist { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .clist li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+  .fix { background: var(--surface-c-lowest); border-radius: 16px; padding: 16px; display: grid; gap: 6px; }
+  .fix .better { color: var(--b5); }
+  details.better-ans { background: var(--surface-c-lowest); border-radius: 16px; }
+  details.better-ans > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px; }
+  details.better-ans > summary::-webkit-details-marker { display: none; }
+  details.better-ans[open] > summary svg { transform: rotate(180deg); }
+  details.better-ans p { padding: 0 16px 16px; max-width: 72ch; white-space: pre-wrap; }
+  .followup { background: var(--tertiary-container); color: var(--on-tertiary-container); border-radius: 16px; padding: 16px;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .followup p { flex: 1; min-width: 200px; }
+
   @media (max-width: 720px) {
     .practice { grid-template-columns: 1fr; padding: 20px; border-radius: 24px; }
     .qtext { font-size: 26px; line-height: 34px; min-height: 0; }
@@ -262,12 +321,17 @@
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.42L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
 </svg>
 
 <header class="appbar" id="appbar">
   <div class="appbar-in">
     <div class="appbar-mark"><svg class="i"><use href="#i-eq"/></svg></div>
     <h1 class="title-l">Confidence Coach</h1>
+    <button type="button" class="coach-chip sl" id="coachChip" title="Coach settings"><svg class="i s18"><use href="#i-spark"/></svg><span id="coachChipText">AI coach</span></button>
   </div>
 </header>
 
@@ -319,7 +383,10 @@
       </div>
     </section>
 
-    <h2 class="title-l section-title">Your five scores</h2>
+
+    <section class="coach" id="coachBox" aria-label="AI coach" aria-live="polite"></section>
+
+    <h2 class="title-l section-title">Your five delivery scores</h2>
     <div class="params" id="params"></div>
 
     <h2 class="title-l section-title">How your voice moved</h2>
@@ -374,6 +441,59 @@
   <div class="dlg-actions">
     <button type="button" class="btn text sl" id="delCancel">Cancel</button>
     <button type="button" class="btn text sl" id="delConfirm">Delete</button>
+  </div>
+</dialog>
+
+
+<dialog id="llmDlg" class="wide" aria-labelledby="llmTitle">
+  <div class="dlg-in">
+    <h2 class="headline-s" id="llmTitle">Set up the AI coach</h2>
+    <p class="body-m muted">Delivery scores always run on this computer. The AI coach also reads your transcript, scores what you said, and suggests a stronger answer. Choose where it runs. You can change this any time.</p>
+    <div class="opts" role="radiogroup" aria-label="Where the AI coach runs">
+      <label class="opt"><input type="radio" name="prov" value="ollama">
+        <div><span class="title-m">Run a model on this computer</span>
+          <p class="body-m muted" id="ollamaDesc">Uses Ollama. Nothing leaves your computer.</p>
+          <div class="badges"><span class="badge good">Free</span><span class="badge good">Private</span><span class="badge">Needs 4–8 GB of memory</span></div></div></label>
+      <div class="panel hidden" data-for="ollama">
+        <div class="tf"><input id="olUrl" placeholder="http://localhost:11434" spellcheck="false"><label for="olUrl">Ollama address</label>
+          <p class="help body-s muted" id="olUrlHelp"></p></div>
+        <div><p class="label-l" style="margin-bottom:8px">Model</p><div class="models" id="olModels"><p class="body-m muted">Checking Ollama…</p></div></div>
+        <div class="tf"><input id="olCustom" placeholder="e.g. mistral:7b" spellcheck="false"><label for="olCustom">Or download another model by name</label>
+          <p class="help body-s muted">Any model from ollama.com/library. Press Enter to download.</p></div>
+      </div>
+
+      <label class="opt"><input type="radio" name="prov" value="claude">
+        <div><span class="title-m">Claude (Anthropic API)</span>
+          <p class="body-m muted">The strongest coaching. Your transcript and scores are sent to Anthropic; the audio isn't.</p>
+          <div class="badges"><span class="badge">Hosted</span><span class="badge">Pay per use with your own key</span></div></div></label>
+      <div class="panel hidden" data-for="claude">
+        <div class="tf"><input id="clKey" type="password" autocomplete="off" spellcheck="false"><label for="clKey">Anthropic API key</label>
+          <p class="help body-s muted" id="clKeyHelp">Create one at console.anthropic.com. It's stored on this computer only.</p></div>
+        <div class="tf"><select id="clModel"></select><label for="clModel">Model</label></div>
+      </div>
+
+      <label class="opt"><input type="radio" name="prov" value="openai">
+        <div><span class="title-m">Another hosted API</span>
+          <p class="body-m muted">Any OpenAI-compatible service, such as OpenAI, Groq, OpenRouter or Together. Your transcript is sent to that service.</p>
+          <div class="badges"><span class="badge">Hosted</span><span class="badge">Your own key</span></div></div></label>
+      <div class="panel hidden" data-for="openai">
+        <div class="tf"><input id="oaUrl" placeholder="https://api.openai.com/v1" spellcheck="false"><label for="oaUrl">API base URL</label></div>
+        <div class="tf"><input id="oaKey" type="password" autocomplete="off" spellcheck="false"><label for="oaKey">API key</label>
+          <p class="help body-s muted" id="oaKeyHelp">Stored on this computer only.</p></div>
+        <div class="tf"><input id="oaModel" list="oaModelList" placeholder="e.g. gpt-4.1-mini" spellcheck="false"><label for="oaModel">Model</label>
+          <datalist id="oaModelList"></datalist><p class="help body-s muted">Test the connection to see the models this service offers.</p></div>
+      </div>
+
+      <label class="opt"><input type="radio" name="prov" value="none">
+        <div><span class="title-m">Not now</span><p class="body-m muted">Just the delivery scores.</p></div></label>
+    </div>
+    <p class="test-msg body-m hidden" id="testMsg" style="margin-top:16px"></p>
+  </div>
+  <div class="dlg-actions">
+    <button type="button" class="btn text sl" id="testBtn">Test connection</button>
+    <span class="grow"></span>
+    <button type="button" class="btn text sl" id="llmCancel">Cancel</button>
+    <button type="button" class="btn filled sl" id="llmSave">Save</button>
   </div>
 </dialog>
 
@@ -535,12 +655,14 @@ $("analyzeBtn").onclick = async () => {
   if (!blob) return;
   $("analyzeBtn").disabled = true; $("recBtn").disabled = true; $("progress").classList.remove("hidden");
   status("Scoring your answer: transcribing, then measuring pitch, loudness and pace. This takes 20–60 seconds.");
+  const askedQuestion = currentQuestion() || "";
   const fd = new FormData(); fd.append("audio", blob, blobName);
   try {
     const res = await fetch("/api/analyze", { method: "POST", body: fd });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Scoring failed. Try recording again.");
     render(data); status("Scored. Your results are below.");
+    runCoach(data, askedQuestion);
     $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } catch (e) { status(e.message, true); }
   finally { $("analyzeBtn").disabled = false; $("recBtn").disabled = false; $("progress").classList.add("hidden"); }
@@ -637,6 +759,250 @@ function drawContour(pts, dur) {
     <text x="${x(t) + 6}" y="13" style="fill:var(--on-surface-variant);font-size:12px">${fmt(t)}</text>`);
   svg.innerHTML = `<path d="${area}" fill="var(--outline-variant)" opacity=".55"/>${ticks.join("")}
     <path d="${line}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+}
+
+
+// --- AI coach: settings dialog ------------------------------------------------
+let llm = null;               // public settings from the server (no keys)
+const PROVIDER_NAME = { ollama: "Ollama", claude: "Claude", openai: "Hosted API", none: "Off" };
+const llmDlg = $("llmDlg");
+const radios = () => [...document.querySelectorAll('input[name="prov"]')];
+const chosen = () => radios().find((r) => r.checked)?.value;
+
+function updateChip() {
+  const on = llm && llm.provider && llm.provider !== "none";
+  $("coachChip").classList.toggle("on", !!on);
+  const model = on ? (llm[llm.provider].model || "") : "";
+  $("coachChipText").textContent = on ? `AI coach: ${PROVIDER_NAME[llm.provider]}${model ? " · " + model.replace(/^claude-/, "") : ""}` : "AI coach: off";
+}
+
+async function loadLlm() {
+  llm = await (await fetch("/api/llm/settings")).json();
+  updateChip();
+  return llm;
+}
+
+function testMsg(text, kind) {
+  const m = $("testMsg");
+  if (!text) { m.classList.add("hidden"); return; }
+  m.className = "test-msg body-m " + (kind || "");
+  m.innerHTML = `<svg class="i s18" style="margin-top:1px"><use href="#i-${kind === "ok" ? "check" : kind === "err" ? "warn" : "info"}"/></svg><span>${esc(text)}</span>`;
+  m.scrollIntoView({ block: "nearest" });
+}
+
+function showPanel() {
+  const v = chosen();
+  document.querySelectorAll("#llmDlg .panel").forEach((p) => p.classList.toggle("hidden", p.dataset.for !== v));
+  $("testBtn").classList.toggle("hidden", !v || v === "none");
+  testMsg("");
+  if (v === "ollama") testConnection(true);
+}
+radios().forEach((r) => (r.onchange = showPanel));
+
+function openLlmDialog() {
+  const s = llm;
+  const bundled = s.ollama.bundled_url;
+  $("ollamaDesc").textContent = bundled
+    ? "Uses the Ollama that started with Confidence Coach. Nothing leaves your computer."
+    : "Uses Ollama running on this computer (ollama.com). Nothing leaves your computer.";
+  $("olUrl").value = s.ollama.url;
+  $("olUrlHelp").textContent = bundled
+    ? `Included in your Docker setup at ${bundled}. To use your own Ollama instead, enter its address, e.g. http://host.docker.internal:11434.`
+    : "The default for Ollama installed on this computer is http://localhost:11434.";
+  $("olCustom").value = "";
+  $("clKey").value = ""; $("oaKey").value = "";
+  $("clKey").placeholder = s.claude.has_key ? `Saved (${s.claude.key_hint}). Leave empty to keep it.` : (s.claude.env_key ? "Using ANTHROPIC_API_KEY from the environment" : "sk-ant-…");
+  $("oaKey").placeholder = s.openai.has_key ? `Saved (${s.openai.key_hint}). Leave empty to keep it.` : "Leave empty if the service needs no key";
+  $("clModel").innerHTML = s.claude.models.map((m) => `<option value="${m.id}">${esc(m.name)} · ${esc(m.note)}</option>`).join("");
+  $("clModel").value = s.claude.model;
+  $("oaUrl").value = s.openai.base_url; $("oaModel").value = s.openai.model;
+  radios().forEach((r) => (r.checked = r.value === (s.provider || (bundled ? "ollama" : null))));
+  showPanel();
+  llmDlg.showModal();
+}
+$("coachChip").onclick = openLlmDialog;
+$("llmCancel").onclick = () => llmDlg.close();
+
+function formConfig(v) {
+  if (v === "ollama") return { url: $("olUrl").value.trim(), model: selectedOllamaModel() || "" };
+  if (v === "claude") return { model: $("clModel").value, api_key: $("clKey").value.trim() };
+  if (v === "openai") return { base_url: $("oaUrl").value.trim(), model: $("oaModel").value.trim(), api_key: $("oaKey").value.trim() };
+  return {};
+}
+
+async function testConnection(quiet) {
+  const v = chosen(); if (!v || v === "none") return null;
+  if (!quiet) testMsg("Testing the connection…");
+  $("testBtn").disabled = true;
+  try {
+    const r = await (await fetch("/api/llm/test", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: v, config: formConfig(v) }) })).json();
+    if (v === "ollama") renderOllamaModels(r);
+    if (v === "openai" && r.models) $("oaModelList").innerHTML = r.models.map((m) => `<option value="${esc(m.name)}">`).join("");
+    if (!(quiet && r.ok)) testMsg(r.message, r.ok ? "ok" : "err");
+    return r;
+  } catch (e) { testMsg("Couldn't test the connection.", "err"); return null; }
+  finally { $("testBtn").disabled = false; }
+}
+$("testBtn").onclick = () => testConnection(false);
+$("olUrl").onchange = () => testConnection(true);
+
+// Ollama model list: downloaded models, then suggestions with a Download button
+function selectedOllamaModel() { return document.querySelector('input[name="olm"]:checked')?.value; }
+function renderOllamaModels(r) {
+  const box = $("olModels");
+  if (!r.ok) { box.innerHTML = `<p class="body-m" style="color:var(--error)">${esc(r.message)}</p>`; return; }
+  const want = selectedOllamaModel() || llm.ollama.model;
+  const have = new Set(r.models.map((m) => m.name));
+  const gb = (b) => b ? (b / 1e9).toFixed(1) + " GB" : "";
+  const rows = r.models.map((m) => `<label class="mrow"><input type="radio" name="olm" value="${esc(m.name)}" ${m.name === want ? "checked" : ""}>
+      <span><span class="label-l">${esc(m.name)}</span><span class="body-s muted"> · downloaded ${gb(m.size_bytes)}</span></span><span></span></label>`);
+  (r.catalog || []).filter((c) => !have.has(c.name)).forEach((c) => rows.push(`<div class="mrow" data-model="${esc(c.name)}">
+      <span></span><span><span class="label-l">${esc(c.name)}</span><span class="body-s muted"> · ${esc(c.size)}</span><br><span class="body-s muted">${esc(c.note)}</span></span>
+      <button type="button" class="btn tonal has-icon sl" style="height:32px;padding:0 12px" data-pull="${esc(c.name)}"><svg class="i s18"><use href="#i-download"/></svg>Download</button></div>`));
+  box.innerHTML = rows.join("") || `<p class="body-m muted">No models yet.</p>`;
+  if (!selectedOllamaModel()) { const first = box.querySelector('input[name="olm"]'); if (first) first.checked = true; }
+  box.querySelectorAll("[data-pull]").forEach((b) => (b.onclick = () => pullModel(b.dataset.pull)));
+}
+
+let pulling = false;
+async function pullModel(name) {
+  if (pulling || !name) return;
+  pulling = true;
+  let row = document.querySelector(`.mrow[data-model="${CSS.escape(name)}"]`);
+  if (!row) { $("olModels").insertAdjacentHTML("beforeend", `<div class="mrow" data-model="${esc(name)}"><span></span><span class="label-l">${esc(name)}</span><span></span></div>`);
+    row = document.querySelector(`.mrow[data-model="${CSS.escape(name)}"]`); }
+  const btn = row.querySelector("button"); if (btn) btn.remove();
+  row.insertAdjacentHTML("beforeend", `<div class="pbar"><div class="linear det" style="--p:0%"></div><p class="body-s muted" style="margin-top:4px">Starting download…</p></div>`);
+  const bar = row.querySelector(".linear"), txt = row.querySelector(".pbar p");
+  let failed = null;
+  try {
+    const res = await fetch("/api/llm/ollama/pull", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: $("olUrl").value.trim(), model: name }) });
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
+        const ev = JSON.parse(line);
+        if (ev.error) { failed = ev.error; continue; }
+        if (ev.total && ev.completed != null) {
+          const pct = Math.round((ev.completed / ev.total) * 100);
+          bar.style.setProperty("--p", pct + "%");
+          txt.textContent = `Downloading ${(ev.completed / 1e9).toFixed(2)} of ${(ev.total / 1e9).toFixed(2)} GB (${pct}%)`;
+        } else if (ev.status) txt.textContent = ev.status[0].toUpperCase() + ev.status.slice(1);
+      }
+    }
+  } catch (e) { failed = "The download stopped. Check your connection and try again."; }
+  pulling = false;
+  if (failed) { txt.textContent = failed; txt.style.color = "var(--error)"; return; }
+  snack(`${name} downloaded`);
+  const r = await testConnection(true);
+  const radio = document.querySelector(`input[name="olm"][value="${CSS.escape(name)}"]`); if (radio) radio.checked = true;
+  if (r) testMsg(`${name} is ready. Press Save to use it.`, "ok");
+}
+$("olCustom").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); pullModel($("olCustom").value.trim()); } };
+
+$("llmSave").onclick = async () => {
+  const v = chosen();
+  if (!v) { testMsg("Choose one of the options.", "err"); return; }
+  const cfg = formConfig(v);
+  if (v === "ollama" && !cfg.model) { testMsg("Download or pick a model first.", "err"); return; }
+  if (v === "openai" && !cfg.model) { testMsg("Enter the model name.", "err"); return; }
+  const patch = { provider: v }; if (v !== "none") patch[v] = cfg;
+  $("llmSave").disabled = true;
+  try {
+    if (v !== "none") {
+      const t = await testConnection(false);
+      if (!t || !t.ok) return;  // keep the dialog open with the error showing
+    }
+    const res = await fetch("/api/llm/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
+    if (!res.ok) { testMsg((await res.json()).detail || "Couldn't save.", "err"); return; }
+    llm = await res.json(); updateChip(); llmDlg.close();
+    snack(v === "none" ? "AI coach turned off" : "AI coach is on");
+    if (lastScored && v !== "none") runCoach(lastScored.data, lastScored.question);
+    else if (lastScored) renderCoachOff();
+  } finally { $("llmSave").disabled = false; }
+};
+
+loadLlm().then((s) => { if (s.provider === null) setTimeout(openLlmDialog, 400); }).catch(() => {});
+
+// --- AI coach: results ----------------------------------------------------------
+let lastScored = null, coachSeq = 0;
+const coachBox = $("coachBox");
+
+function renderCoachOff() {
+  coachBox.innerHTML = `<div class="coach-head"><div class="grow"><h2 class="title-l">AI coach</h2>
+    <p class="body-m muted" style="margin-top:4px">Get a content score, specific fixes and a stronger version of your answer.</p></div>
+    <button type="button" class="btn tonal has-icon sl" id="coachOn"><svg class="i s18"><use href="#i-spark"/></svg>Set up the AI coach</button></div>`;
+  $("coachOn").onclick = openLlmDialog;
+}
+
+async function runCoach(data, question) {
+  lastScored = { data, question };
+  if (!llm || !llm.provider || llm.provider === "none") { renderCoachOff(); return; }
+  const seq = ++coachSeq;
+  const model = llm[llm.provider].model;
+  coachBox.innerHTML = `<div class="coach-head"><div class="grow"><h2 class="title-l">AI coach</h2>
+    <p class="body-m muted" style="margin-top:4px">Reading your answer with ${esc(model || PROVIDER_NAME[llm.provider])}…
+    ${llm.provider === "ollama" ? "Local models can take a minute or two." : ""}</p></div></div><div class="linear"></div>`;
+  const body = { question, duration: data.duration, words: data.words.map(({ text, start, end, tags }) => ({ text, start, end, tags })),
+    rubric: { overall: data.rubric.overall, parameters: data.rubric.parameters.map(({ key, name, score, label }) => ({ key, name, score, label })) },
+    metrics: data.metrics, counts: data.counts };
+  try {
+    const res = await fetch("/api/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await res.json();
+    if (seq !== coachSeq) return;
+    if (!res.ok) throw new Error(out.detail || "The coach couldn't read this answer.");
+    renderCoach(out);
+  } catch (e) {
+    if (seq !== coachSeq) return;
+    coachBox.innerHTML = `<div class="coach-head"><div class="grow"><h2 class="title-l">AI coach</h2>
+      <p class="test-msg err body-m" style="margin-top:4px"><svg class="i s18" style="margin-top:1px"><use href="#i-warn"/></svg><span>${esc(e.message)}</span></p></div>
+      <button type="button" class="btn text sl" id="coachSettings">Coach settings</button>
+      <button type="button" class="btn tonal sl" id="coachRetry">Try again</button></div>`;
+    $("coachRetry").onclick = () => runCoach(data, question);
+    $("coachSettings").onclick = openLlmDialog;
+  }
+}
+
+function renderCoach(c) {
+  const b = BAND(c.overall_band);
+  coachBox.innerHTML = `
+    <div class="coach-head">
+      <div class="cscore" style="background:${b.bg};color:${b.fg}" aria-label="Content score ${c.overall ?? "not scored"} out of 100">${c.overall ?? "–"}</div>
+      <div class="grow"><p class="label-l muted">Content score · ${esc(c.overall_label)}</p>
+        <p class="title-l" style="margin-top:2px">${esc(c.summary)}</p></div>
+    </div>
+    <div class="cparams">${c.parameters.map((p) => {
+      const pb = BAND(p.band);
+      return `<article class="cparam">
+        <div class="head"><h3 class="title-m">${esc(p.name)}</h3><span class="label-l num" style="color:${pb.fg}">${p.score ?? "–"}</span></div>
+        ${track(p.score, pb.fg)}
+        <p class="body-m">${esc(p.feedback || p.question)}</p>
+        ${p.evidence.map((q) => `<p class="quote">“${esc(q)}”</p>`).join("")}
+      </article>`; }).join("")}</div>
+    ${c.strengths.length ? `<div><h3 class="title-m" style="margin-bottom:10px">What worked</h3><ul class="clist">${c.strengths.map((s) =>
+      `<li><svg class="i s18" style="color:var(--b5);margin-top:2px"><use href="#i-check"/></svg><span class="body-m">${esc(s)}</span></li>`).join("")}</ul></div>` : ""}
+    ${c.fixes.length ? `<div><h3 class="title-m" style="margin-bottom:10px">Change these</h3><div style="display:grid;gap:8px">${c.fixes.map((f) =>
+      `<div class="fix"><p class="quote">“${esc(f.quote)}”</p><p class="body-m">${esc(f.issue)}</p><p class="body-m better">Try: ${esc(f.better)}</p></div>`).join("")}</div></div>` : ""}
+    ${c.delivery_links.length ? `<div><h3 class="title-m" style="margin-bottom:10px">How your voice and words connect</h3><ul class="clist">${c.delivery_links.map((s) =>
+      `<li><svg class="i s18" style="color:var(--primary);margin-top:2px"><use href="#i-eq"/></svg><span class="body-m">${esc(s)}</span></li>`).join("")}</ul></div>` : ""}
+    <details class="better-ans"><summary class="sl"><span class="title-m">A stronger version of your answer</span><svg class="i"><use href="#i-expand"/></svg></summary>
+      <p class="body-m">${esc(c.stronger_answer)}</p></details>
+    ${c.follow_up_question ? `<div class="followup"><svg class="i"><use href="#i-bulb"/></svg><p class="body-m"><b>Likely follow-up:</b> ${esc(c.follow_up_question)}</p>
+      <button type="button" class="btn filled sl" id="practiceFollow">Practise this next</button></div>` : ""}
+    <p class="body-s muted">Coached by ${esc(c.model || PROVIDER_NAME[c.provider])}. AI feedback can be wrong; treat it as a second opinion.${c.unverified_quotes_removed ? ` ${c.unverified_quotes_removed} quote(s) that weren't in your transcript were removed.` : ""}</p>`;
+  const pf = $("practiceFollow");
+  if (pf) pf.onclick = async () => {
+    const res = await fetch("/api/questions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: c.follow_up_question.slice(0, 500) }) });
+    const q = await res.json();
+    if (!res.ok) { snack(q.detail || "Couldn't add the question."); return; }
+    if (!myQuestions.some((x) => x.id === q.id)) myQuestions.push(q);
+    buildPicker("my:" + q.id); scrollTo({ top: 0, behavior: "smooth" }); snack("Follow-up added to My questions");
+  };
 }
 
 // --- Rubric reference --------------------------------------------------------

@@ -1,0 +1,30 @@
+# Confidence Coach + a bundled Ollama for the optional AI coach.
+#   docker compose up -d       then open http://localhost:8765
+# The AI coach is configured in the app (first-run pop-up or the "AI coach" chip).
+
+services:
+  coach:
+    build: .
+    image: confidence-coach
+    ports:
+      - "127.0.0.1:8765:8765"   # this computer only; settings include API keys
+    volumes:
+      - coach-data:/data        # saved questions, settings, speech model
+    environment:
+      COACH_BUNDLED_OLLAMA_URL: http://ollama:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the app reach an Ollama you run yourself
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama   # downloaded LLMs
+    restart: unless-stopped
+    # Not published on the host: only the app talks to it.
+
+volumes:
+  coach-data:
+  ollama-models:

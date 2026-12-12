@@ -4,6 +4,8 @@ Practice answering interview questions out loud and get feedback on **how** you 
 
 It's free, open source (MIT), and runs **entirely on your own computer**. Your recordings are never uploaded anywhere.
 
+An optional **AI coach** also reads your transcript. It scores what you said (relevance, structure, specificity, impact, concision), points out specific lines to change, writes a stronger version of your answer, and suggests the likely follow-up question. You choose where it runs: a free local model through Ollama, Claude, or any OpenAI-compatible API.
+
 ## Install and run
 
 You need **Python 3.10 or newer** ([download](https://www.python.org/downloads/)). Then, in a terminal:
@@ -23,14 +25,22 @@ confidence-coach --port 9000       # use a different port
 confidence-coach --no-browser      # don't open a browser tab
 ```
 
-### With Docker
+### With Docker (includes a local AI model server)
 
 ```bash
-docker build -t confidence-coach https://github.com/utsavTalwar/confidence-coach.git
-docker run -p 8765:8765 -v confidence-coach-data:/data confidence-coach
+git clone https://github.com/utsavTalwar/confidence-coach.git
+cd confidence-coach
+docker compose up -d
 ```
 
-Then open http://localhost:8765. The volume keeps your saved questions and the downloaded model between runs.
+Then open http://localhost:8765. This starts two containers: the app, and [Ollama](https://ollama.com) for the optional AI coach. The first build takes a few minutes. Your questions, settings and downloaded models are kept in Docker volumes between runs. Stop it with `docker compose down`.
+
+To run just the app without Ollama:
+
+```bash
+docker build -t confidence-coach .
+docker run -p 127.0.0.1:8765:8765 -v confidence-coach-data:/data confidence-coach
+```
 
 ### From a clone (for development)
 
@@ -49,15 +59,34 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 
 Recording needs microphone permission. Browsers only allow it on `localhost` or HTTPS, so open the app at `http://localhost:8765` rather than your computer's IP address.
 
+## Setting up the AI coach
+
+The first time you open the app, a pop-up asks where the AI coach should run. You can change it later with the **AI coach** button in the top bar.
+
+| Option | Cost | Privacy | What you need |
+| --- | --- | --- | --- |
+| **Run a model on this computer** (Ollama) | Free | Nothing leaves your computer | 4–8 GB of free memory. Pick a model in the pop-up and press Download. `llama3.2:3b` (2 GB) is a good start; 7–8B models coach better. |
+| **Claude** (Anthropic API) | Pay per use, roughly $0.01–0.06 per answer depending on the model | Your transcript and scores are sent to Anthropic; the audio isn't | An API key from [console.anthropic.com](https://console.anthropic.com), or `ANTHROPIC_API_KEY` set in the environment |
+| **Another hosted API** (OpenAI-compatible) | Depends on the service | Your transcript is sent to that service | Base URL, API key and model name (OpenAI, Groq, OpenRouter, Together, LM Studio…) |
+| **Not now** | – | – | Delivery scores only |
+
+**Using Docker on a Mac?** Docker can't use the Mac's GPU, so the bundled Ollama runs on the CPU and a coaching run can take a minute or two. For faster coaching, install the [Ollama app](https://ollama.com/download) on your Mac, then in the pop-up set the Ollama address to `http://host.docker.internal:11434`. If you run the app without Docker, the default `http://localhost:11434` already points at it.
+
+API keys are saved in the app's data folder (`~/.confidence-coach/settings.json`, or the Docker volume), readable only by your user, and are never sent back to the browser.
+
+The coach's quotes are checked against your transcript, and any quote that isn't really there is removed. The content score is shown separately from the delivery score because AI judgments are less consistent than the acoustic measurements: treat them as a second opinion.
+
 ## Privacy
 
 - Audio is processed on your computer and deleted as soon as it's scored. Nothing is stored or sent anywhere.
-- Your own questions are saved in `~/.confidence-coach/questions.json`.
-- The only network requests are the one-time model download from Hugging Face and the page's font (Google Sans Flex from Google Fonts). Without internet, the page falls back to a system font.
+- Your own questions and settings are saved in `~/.confidence-coach/`.
+- Without the AI coach, the only network requests are the one-time speech model download from Hugging Face and the page's font (Google Sans Flex from Google Fonts). Without internet, the page falls back to a system font.
+- With the AI coach on a local model, nothing else leaves your computer (apart from downloading the model). With a hosted option, the transcript and delivery measurements of each answer you score are sent to that provider.
+- The app only listens on `localhost`, so other devices on your network can't open it or use your saved API keys.
 
 ## What the scores mean (and don't)
 
-The scores measure **delivery** from the acoustics and timing of your voice: steadiness, pitch, pauses, fillers, pace. They don't judge the content of your answer. The thresholds are first-pass values from speech research and coaching norms, not yet calibrated against human raters. Use the scores to track your own progress over time rather than as an absolute grade. Accents, microphones and background noise can all shift the numbers.
+The delivery scores measure how you sound, from the acoustics and timing of your voice: steadiness, pitch, pauses, fillers, pace. They don't judge the content of your answer (that's the optional AI coach). The thresholds are first-pass values from speech research and coaching norms, not yet calibrated against human raters. Use the scores to track your own progress over time rather than as an absolute grade. Accents, microphones and background noise can all shift the numbers.
 
 ## The rubric
 
@@ -85,7 +114,10 @@ All thresholds live in `confidence_coach/rubric.py`. They are first-pass values 
 
 - `confidence_coach/analyzer.py` decodes the audio (PyAV) and transcribes it with word timings (faster-whisper). It measures pitch, loudness, jitter and shimmer with Parselmouth (Praat), then computes the raw metrics.
 - `confidence_coach/rubric.py` holds the rubric (thresholds, weights, band descriptors, tips) and the scoring. Change the thresholds here to tune it.
-- `confidence_coach/server.py` is the FastAPI app: `POST /api/analyze`, `GET /api/rubric`, and `/api/questions`.
+- `confidence_coach/coach.py` is the AI coach: the content rubric, the prompt, and the check that drops quotes not found in the transcript.
+- `confidence_coach/llm.py` talks to Ollama, Claude (Anthropic SDK, with structured outputs) and OpenAI-compatible APIs through one small interface.
+- `confidence_coach/settings.py` stores the coach settings and API keys.
+- `confidence_coach/server.py` is the FastAPI app: `POST /api/analyze`, `GET /api/rubric`, `/api/questions`, `/api/llm/*` and `POST /api/coach`.
 - `confidence_coach/static/index.html` is the record-and-report page.
 
 Contributions are welcome, especially threshold calibration against real ratings.
