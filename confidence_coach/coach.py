@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .rubric import band_for
+from .rubric import PARAMETERS as DELIVERY_PARAMETERS, band_for, score_value
 
 ContentKey = Literal["relevance", "structure", "specificity", "impact", "concision"]
 
@@ -41,20 +41,22 @@ SYSTEM_PROMPT = f"""You are an experienced interview and public-speaking coach. 
 {RUBRIC_TEXT}
 
 Rules:
-- Evidence must be exact quotes copied from the transcript, a few words to one sentence each. Never paraphrase inside an evidence quote.
+- Always address the speaker directly as "you". Never write "the speaker".
+- Evidence must be short exact quotes copied from the transcript: 3 to 20 words each, never the whole answer. Never paraphrase inside a quote.
+- Keep it brief: summary at most 2 sentences, each feedback at most 25 words, each strength or link one sentence.
 - The transcript comes from speech recognition. Ignore small grammar slips, false starts and accent-related wording; don't penalise them in content scores (delivery is scored separately).
 - Be specific and kind but honest. Talk to the speaker as "you".
-- delivery_links: connect the delivery measurements to specific moments in the content when there's a real link (for example, hedges clustering where the speaker describes their own decision). Leave the list empty if there's no clear link.
+- delivery_links: connect the delivery measurements to specific moments in the content when there's a real link (for example, hedges clustering where you describe your own decision). Use the verdict given for each measurement exactly as stated (for example, if pace is marked "too fast", don't call it slow). Leave the list empty if there's no clear link.
 - fixes: up to 3 of the most valuable changes. For each, quote the original words, say what's wrong, and give a better way to say it.
-- stronger_answer: rewrite the answer as the speaker could say it in about 60-90 seconds. Keep their facts and story; don't invent achievements, numbers or details they didn't mention. Where a detail would help but is missing, use a placeholder like [number].
+- stronger_answer: rewrite the answer in the first person as the speaker could say it, 120-180 words. Keep their facts and story; don't invent achievements, numbers or details they didn't mention. Where a detail would help but is missing, use a placeholder like [number].
 - follow_up_question: the most natural follow-up question an interviewer would ask next."""
 
 
 class ContentScore(BaseModel):
     key: ContentKey
     score: int = Field(description="0-100, using the anchors in the rubric")
-    evidence: list[str] = Field(description="1-3 exact quotes from the transcript that justify the score")
-    feedback: str = Field(description="One or two sentences on what to keep or change")
+    evidence: list[str] = Field(description="1-2 short exact quotes (3-20 words) from the transcript that justify the score")
+    feedback: str = Field(description="At most 25 words, addressed to 'you'")
 
 
 class Fix(BaseModel):
@@ -67,7 +69,7 @@ class CoachReport(BaseModel):
     summary: str = Field(description="Two sentences: the overall impression and the single biggest improvement")
     scores: list[ContentScore] = Field(description="Exactly one entry per parameter")
     strengths: list[str] = Field(description="Up to 3 things that worked")
-    delivery_links: list[str]
+    delivery_links: list[str] = Field(description="Full sentences, each linking one delivery measurement to a specific moment in the answer")
     fixes: list[Fix]
     stronger_answer: str
     follow_up_question: str
@@ -99,11 +101,34 @@ def _transcript_with_times(words: list[dict]) -> str:
     return " ".join(out)
 
 
-def build_prompt(req: CoachRequest) -> str:
-    m, c, R = req.metrics, req.counts, req.rubric
+def _verdict(value: float, rule: tuple, key: str) -> str:
+    """Plain-words verdict for a measurement, so models don't misread the numbers."""
+    score = score_value(value, rule)
+    if score is not None and score >= 100:
+        return "on target"
+    if rule[0] == "range":
+        low = value < rule[2]
+        if key == "wpm":
+            return "too slow" if low else "too fast"
+        return "too low" if low else "too high"
+    strength = "far " if (score or 0) < 40 else ""
+    return f"{strength}{'too high' if rule[0] == 'lower' else 'too low'}"
 
-    def fmt(v, nd=1):
-        return "n/a" if v is None else f"{v:.{nd}f}"
+
+def _measurements(metrics: dict) -> str:
+    lines = []
+    for p in DELIVERY_PARAMETERS:
+        for s in p["submetrics"]:
+            v = metrics.get(s["key"])
+            if v is None:
+                continue
+            val = f"{v:.0f}" if s["unit"] == "words/min" or (s["unit"] == "%" and v >= 10) else f"{v:.1f}"
+            lines.append(f"- {s['name']}: {val} {s['unit']} (target {s['target']}) -> {_verdict(v, s['rule'], s['key'])}")
+    return "\n".join(lines)
+
+
+def build_prompt(req: CoachRequest) -> str:
+    c, R = req.counts, req.rubric
 
     delivery = "\n".join(f"- {p['name']}: {p['score'] if p.get('score') is not None else 'n/a'}/100 ({p.get('label', '')})"
                          for p in R.get("parameters", []))
@@ -115,20 +140,19 @@ Transcript ({req.duration:.0f} seconds, {c.get('words', 0)} words):
 Delivery scores (from the voice analysis, overall {R.get('overall', 'n/a')}/100):
 {delivery}
 
-Delivery measurements:
-- Pace: {fmt(m.get('wpm'), 0)} words/min
-- Fillers: {c.get('fillers', 0)} ({fmt(m.get('fillers_per_min'))}/min); hedges: {c.get('hedges', 0)} ({fmt(m.get('hedges_per_100w'))} per 100 words); repeated words: {c.get('repeats', 0)}
-- Long pauses over 1.5 s: {c.get('long_pauses', 0)}
-- Statements ending with rising pitch (uptalk): {fmt(m.get('uptalk_pct'), 0)}%; sentences trailing off: {fmt(m.get('trailing_off_pct'), 0)}%
-- Pitch variation: {fmt(m.get('pitch_var_st'))} semitones
+Delivery measurements (verdicts are final):
+{_measurements(req.metrics)}
+- Counts: {c.get('fillers', 0)} fillers, {c.get('hedges', 0)} hedges, {c.get('repeats', 0)} repeated words, {c.get('long_pauses', 0)} pauses over 1.5 s
 
-Assess the content and coach the speaker."""
+Assess the content and coach me. Talk to me as "you" and keep every quote short."""
 
 
 def finalize(report: CoachReport, req: CoachRequest) -> dict:
     """Keep only verifiable quotes, fill gaps, and compute the content score."""
     transcript = _norm(" ".join(w["text"] for w in req.words))
-    in_transcript = lambda q: len(_norm(q)) >= 3 and _norm(q) in transcript  # noqa: E731
+    def in_transcript(q: str) -> bool:
+        n = _norm(q)
+        return len(n) >= 3 and len(n.split()) <= 30 and n in transcript
 
     by_key = {}
     for s in report.scores:

@@ -807,7 +807,7 @@ function openLlmDialog() {
     : "Uses Ollama running on this computer (ollama.com). Nothing leaves your computer.";
   $("olUrl").value = s.ollama.url;
   $("olUrlHelp").textContent = bundled
-    ? `Included in your Docker setup at ${bundled}. To use your own Ollama instead, enter its address, e.g. http://host.docker.internal:11434.`
+    ? `Included in your Docker setup. It runs on the CPU, so coaching takes a few minutes. On a Mac, install the Ollama app (ollama.com) and enter http://host.docker.internal:11434 here for much faster coaching using the Mac's GPU.`
     : "The default for Ollama installed on this computer is http://localhost:11434.";
   $("olCustom").value = "";
   $("clKey").value = ""; $("oaKey").value = "";
@@ -945,19 +945,26 @@ async function runCoach(data, question) {
   if (!llm || !llm.provider || llm.provider === "none") { renderCoachOff(); return; }
   const seq = ++coachSeq;
   const model = llm[llm.provider].model;
+  const bundledSlow = llm.provider === "ollama" && llm.ollama.bundled_url && llm.ollama.url === llm.ollama.bundled_url;
   coachBox.innerHTML = `<div class="coach-head"><div class="grow"><h2 class="title-l">AI coach</h2>
-    <p class="body-m muted" style="margin-top:4px">Reading your answer with ${esc(model || PROVIDER_NAME[llm.provider])}…
-    ${llm.provider === "ollama" ? "Local models can take a minute or two." : ""}</p></div></div><div class="linear"></div>`;
+    <p class="body-m muted" style="margin-top:4px">Reading your answer with ${esc(model || PROVIDER_NAME[llm.provider])}… <span class="num" id="coachElapsed">0:00</span></p>
+    ${llm.provider === "ollama" ? `<p class="body-s muted" style="margin-top:4px">${bundledSlow
+      ? "The bundled model runs on your CPU, so this can take several minutes. On a Mac, the Ollama app is much faster: see Coach settings."
+      : "Local models can take a minute or two."}</p>` : ""}</div></div><div class="linear"></div>`;
+  const t0 = performance.now();
+  const timer = setInterval(() => { const el = $("coachElapsed"); if (!el || seq !== coachSeq) return clearInterval(timer); el.textContent = fmt((performance.now() - t0) / 1000); }, 1000);
   const body = { question, duration: data.duration, words: data.words.map(({ text, start, end, tags }) => ({ text, start, end, tags })),
     rubric: { overall: data.rubric.overall, parameters: data.rubric.parameters.map(({ key, name, score, label }) => ({ key, name, score, label })) },
     metrics: data.metrics, counts: data.counts };
   try {
     const res = await fetch("/api/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const out = await res.json();
+    clearInterval(timer);
     if (seq !== coachSeq) return;
     if (!res.ok) throw new Error(out.detail || "The coach couldn't read this answer.");
     renderCoach(out);
   } catch (e) {
+    clearInterval(timer);
     if (seq !== coachSeq) return;
     coachBox.innerHTML = `<div class="coach-head"><div class="grow"><h2 class="title-l">AI coach</h2>
       <p class="test-msg err body-m" style="margin-top:4px"><svg class="i s18" style="margin-top:1px"><use href="#i-warn"/></svg><span>${esc(e.message)}</span></p></div>

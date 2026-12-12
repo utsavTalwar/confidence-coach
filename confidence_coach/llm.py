@@ -116,8 +116,9 @@ def _ollama_generate(cfg: dict, system: str, user: str, model: type[T]) -> T:
     body = {
         "model": cfg["model"],
         "stream": False,
+        "keep_alive": "30m",  # avoid reloading the model (about a minute on CPU) between answers
         "format": flat_schema(model),
-        "options": {"temperature": 0.2, "num_ctx": 8192},
+        "options": {"temperature": 0.2, "num_ctx": 6144},
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
     try:
