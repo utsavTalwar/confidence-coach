@@ -31,16 +31,37 @@ The optional **AI coach** scores what you said (relevance, structure, specificit
 
 ## Install and run
 
-You need **Python 3.10 or newer** ([download](https://www.python.org/downloads/)). Then, in a terminal:
+You need **Python 3.10 or newer**. Check which version you have:
 
 ```bash
-pip install git+https://github.com/utsavTalwar/confidence-coach.git
-confidence-coach
+python3 --version
 ```
+
+If it says 3.9 or older, or the command isn't found, install a current Python from [python.org](https://www.python.org/downloads/) (or `brew install python` on a Mac). Macs come with Python 3.9, which is too old.
+
+Then install Confidence Coach into its own folder, so it doesn't clash with other Python software. On a Mac or Linux:
+
+```bash
+python3 -m venv ~/.confidence-coach-app
+~/.confidence-coach-app/bin/pip install git+https://github.com/utsavTalwar/confidence-coach.git
+~/.confidence-coach-app/bin/confidence-coach
+```
+
+On Windows (PowerShell):
+
+```powershell
+py -m venv $HOME\.confidence-coach-app
+& $HOME\.confidence-coach-app\Scripts\pip install git+https://github.com/utsavTalwar/confidence-coach.git
+& $HOME\.confidence-coach-app\Scripts\confidence-coach
+```
+
+The install needs [Git](https://git-scm.com/downloads). If you use [pipx](https://pipx.pypa.io), `pipx install git+https://github.com/utsavTalwar/confidence-coach.git` does the same in one step and lets you run plain `confidence-coach`.
+
+If you see `error: externally-managed-environment`, you ran `pip install` outside the folder above. Use the full path to that folder's `pip`, as shown.
 
 Your browser opens at http://localhost:8765. The first run downloads the speech recognition model (about 500 MB), so the first score takes a minute. After that, scoring a two-minute answer takes about 10–30 seconds on a typical laptop.
 
-Options:
+Options (add them to the command that starts the app):
 
 ```bash
 confidence-coach --model base.en   # smaller, faster model (~150 MB), slightly less accurate
