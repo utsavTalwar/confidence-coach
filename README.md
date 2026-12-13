@@ -12,6 +12,8 @@ Interviewers judge how you say something as well as what you say. A trembling vo
 
 So there's no free tool that measures the vocal signs of confidence, shows exactly why you got your score, keeps your recordings on your own machine, and ties how you sounded to what you said.
 
+<p align="center"><img src="docs/screenshot.png" alt="Confidence Coach on a Mac: a delivery score of 63 with scores for confidence, authority, fluency, pace and vocal variety, and the AI coach's content score of 78 with feedback and quotes from the answer for relevance, structure, specificity, impact and concision" width="860"></p>
+
 ## How Confidence Coach closes it
 
 | What's missing | What Confidence Coach does |
