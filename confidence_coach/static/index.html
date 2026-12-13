@@ -241,7 +241,7 @@
 
   /* ---- AI coach: setup dialog -------------------------------------------- */
   .appbar-in h1 { flex: 1; }
-  .coach-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border-radius: 8px;
+  .coach-chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; height: 32px; padding: 0 12px 0 8px; border-radius: 8px;
     border: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface-variant); font: inherit;
     font-size: 14px; font-weight: 500; letter-spacing: .1px; cursor: pointer; }
   .coach-chip.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
@@ -297,7 +297,42 @@
     display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .followup p { flex: 1; min-width: 200px; }
 
+  /* ---- Progress over time ------------------------------------------------ */
+  .prog { margin-top: 32px; background: var(--surface-c-low); border-radius: 28px; padding: 24px; display: grid; gap: 20px; scroll-margin-top: 80px; }
+  .prog > * { min-width: 0; }
+  .prog-head { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .prog-head .grow { flex: 1; min-width: 240px; }
+  .prog-head .tf { width: min(100%, 280px); }
+  .prog-head .tf select { height: 48px; }
+  .headline-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .delta { display: grid; gap: 2px; background: var(--surface-c-lowest); border-radius: 16px; padding: 14px 16px; min-width: 150px; flex: 1; }
+  .delta b { font-size: 32px; line-height: 40px; font-weight: 400; font-variant-numeric: tabular-nums; font-variation-settings: "opsz" 144; }
+  .up { color: var(--b5); } .down { color: var(--b1); } .flat { color: var(--on-surface-variant); }
+  .trend { width: 100%; height: 200px; display: block; background: var(--surface-c-lowest); border-radius: 16px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .matrix { border-collapse: separate; border-spacing: 4px; font-size: 14px; line-height: 20px; }
+  .matrix th { font-weight: 500; color: var(--on-surface-variant); text-align: center; padding: 4px 2px; white-space: nowrap; font-size: 12px; line-height: 16px; }
+  .matrix th.rowh, .matrix td.rowh { position: sticky; left: 0; background: var(--surface-c-low); text-align: left; padding-right: 12px; white-space: nowrap; z-index: 1; }
+  .matrix td.rowh { font-weight: 500; color: var(--on-surface); }
+  .matrix tr.group td { padding-top: 12px; font-size: 12px; color: var(--on-surface-variant); font-weight: 500; }
+  .matrix tr.total td.rowh { font-weight: 700; }
+  .cell { width: 44px; height: 36px; border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .cell.none { color: var(--outline); background: var(--surface-c); }
+  .matrix td.sum { text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; padding: 0 8px; white-space: nowrap; }
+  .matrix th.sum { padding: 4px 8px; }
+  .matrix button.col { all: unset; cursor: pointer; border-radius: 6px; padding: 2px 4px; display: block; }
+  .matrix button.col:focus-visible { outline: 2px solid var(--primary); }
+  .matrix button.col.sel { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .sess { background: var(--surface-c-lowest); border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .sess p { flex: 1; min-width: 220px; }
+
+  @media (max-width: 520px) {
+    #progChip { padding: 0 8px; } #progChip .lbl { display: none; }
+  }
   @media (max-width: 720px) {
+    .prog { padding: 20px 16px; border-radius: 24px; }
     .practice { grid-template-columns: 1fr; padding: 20px; border-radius: 24px; }
     .qtext { font-size: 26px; line-height: 34px; min-height: 0; }
     .recorder { border-top: 1px solid var(--outline-variant); padding-top: 20px; }
@@ -324,6 +359,7 @@
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.42L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
 </svg>
 
@@ -331,6 +367,7 @@
   <div class="appbar-in">
     <div class="appbar-mark"><svg class="i"><use href="#i-eq"/></svg></div>
     <h1 class="title-l">Confidence Coach</h1>
+    <button type="button" class="coach-chip sl hidden" id="progChip" title="Your progress" aria-label="Your progress"><svg class="i s18"><use href="#i-trend"/></svg><span class="lbl">Progress</span></button>
     <button type="button" class="coach-chip sl" id="coachChip" title="Coach settings"><svg class="i s18"><use href="#i-spark"/></svg><span id="coachChipText">AI coach</span></button>
   </div>
 </header>
@@ -413,6 +450,29 @@
     </section>
   </div>
 
+  <section class="prog hidden" id="progressBox" aria-labelledby="progTitle">
+    <div class="prog-head">
+      <div class="grow"><h2 class="title-l" id="progTitle">Your progress</h2>
+        <p class="body-m muted" id="progSub" style="margin-top:4px"></p></div>
+      <div class="tf"><select id="progFilter"></select><label for="progFilter">Show</label></div>
+    </div>
+    <div class="headline-row" id="progDeltas"></div>
+    <div>
+      <svg class="trend" id="progTrend" preserveAspectRatio="none" role="img" aria-label="Scores over time"></svg>
+      <div class="legend body-s muted" id="progLegend" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <h3 class="title-m">Score matrix</h3>
+      <p class="body-s muted" style="margin:2px 0 8px">Each column is one answer, oldest on the left. Select a column to see the question.</p>
+      <div class="scroll-x"><table class="matrix" id="progMatrix"></table></div>
+    </div>
+    <div class="sess hidden" id="progSess"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <p class="body-s muted" style="flex:1;min-width:240px">Scores are saved on this computer only: no audio or transcript. A single answer can swing by several points, so look at the trend over a few answers.</p>
+      <button type="button" class="btn text sl" id="progClear">Clear history</button>
+    </div>
+  </section>
+
   <details class="rubric" id="rubricBox">
     <summary class="sl"><span class="title-m">How answers are scored</span><svg class="i"><use href="#i-expand"/></svg></summary>
     <div class="rubric-body" id="rubric"></div>
@@ -433,6 +493,15 @@
       <button type="submit" class="btn text sl" id="saveQ" value="save">Save</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="clearDlg" aria-labelledby="clearTitle">
+  <h2 class="headline-s" id="clearTitle">Clear your score history?</h2>
+  <p class="body-m muted">This deletes the saved scores for every answer. Your questions and coach settings stay. It can't be undone.</p>
+  <div class="dlg-actions">
+    <button type="button" class="btn text sl" id="clearCancel">Cancel</button>
+    <button type="button" class="btn text sl" id="clearConfirm">Clear history</button>
+  </div>
 </dialog>
 
 <dialog id="delDlg" aria-labelledby="delTitle">
@@ -656,12 +725,12 @@ $("analyzeBtn").onclick = async () => {
   $("analyzeBtn").disabled = true; $("recBtn").disabled = true; $("progress").classList.remove("hidden");
   status("Scoring your answer: transcribing, then measuring pitch, loudness and pace. This takes 20–60 seconds.");
   const askedQuestion = currentQuestion() || "";
-  const fd = new FormData(); fd.append("audio", blob, blobName);
+  const fd = new FormData(); fd.append("audio", blob, blobName); fd.append("question", askedQuestion);
   try {
     const res = await fetch("/api/analyze", { method: "POST", body: fd });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Scoring failed. Try recording again.");
-    render(data); status("Scored. Your results are below.");
+    render(data); status("Scored. Your results are below."); loadProgress();
     runCoach(data, askedQuestion);
     $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } catch (e) { status(e.message, true); }
@@ -955,14 +1024,14 @@ async function runCoach(data, question) {
   const timer = setInterval(() => { const el = $("coachElapsed"); if (!el || seq !== coachSeq) return clearInterval(timer); el.textContent = fmt((performance.now() - t0) / 1000); }, 1000);
   const body = { question, duration: data.duration, words: data.words.map(({ text, start, end, tags }) => ({ text, start, end, tags })),
     rubric: { overall: data.rubric.overall, parameters: data.rubric.parameters.map(({ key, name, score, label }) => ({ key, name, score, label })) },
-    metrics: data.metrics, counts: data.counts };
+    metrics: data.metrics, counts: data.counts, session_id: data.session_id || null };
   try {
     const res = await fetch("/api/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const out = await res.json();
     clearInterval(timer);
     if (seq !== coachSeq) return;
     if (!res.ok) throw new Error(out.detail || "The coach couldn't read this answer.");
-    renderCoach(out);
+    renderCoach(out); loadProgress();
   } catch (e) {
     clearInterval(timer);
     if (seq !== coachSeq) return;
@@ -1011,6 +1080,150 @@ function renderCoach(c) {
     buildPicker("my:" + q.id); scrollTo({ top: 0, behavior: "smooth" }); snack("Follow-up added to My questions");
   };
 }
+
+// --- Progress over time ------------------------------------------------------
+let DELIVERY_P = [], CONTENT_P = [], sessions = [], selSession = null;
+const fmtDay = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const fmtWhen = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const mean = (xs) => { xs = xs.filter((x) => x != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
+// Compare the average of the first few answers with the last few, so one odd answer doesn't decide the trend.
+function change(vals) {
+  const v = vals.filter((x) => x != null);
+  if (v.length < 2) return null;
+  const n = Math.min(3, Math.floor(v.length / 2));
+  return { delta: Math.round(mean(v.slice(-n)) - mean(v.slice(0, n))), first: Math.round(mean(v.slice(0, n))), last: Math.round(mean(v.slice(-n))), n };
+}
+const signed = (d) => d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "±0";
+const dirClass = (d) => d == null ? "flat" : d >= 2 ? "up" : d <= -2 ? "down" : "flat";
+
+async function loadProgress() {
+  try {
+    if (!DELIVERY_P.length) {
+      const [rb, cr] = await Promise.all([fetch("/api/rubric").then((r) => r.json()), fetch("/api/coach/rubric").then((r) => r.json())]);
+      DELIVERY_P = rb.parameters.map(({ key, name }) => ({ key, name }));
+      CONTENT_P = cr.parameters.map(({ key, name }) => ({ key, name }));
+    }
+    sessions = await (await fetch("/api/history")).json();
+  } catch { return; }
+  $("progChip").classList.toggle("hidden", !sessions.length);
+  $("progressBox").classList.toggle("hidden", !sessions.length);
+  if (!sessions.length) return;
+  const f = $("progFilter"), keep = f.value;
+  const qs = [...new Set(sessions.map((s) => s.question).filter(Boolean))];
+  f.innerHTML = "";
+  f.appendChild(new Option(`All questions (${sessions.length})`, ""));
+  qs.forEach((q) => f.appendChild(new Option(`${shorten(q)} (${sessions.filter((s) => s.question === q).length})`, q)));
+  f.value = [...f.options].some((o) => o.value === keep) ? keep : "";
+  renderProgress();
+}
+$("progFilter").onchange = () => { selSession = null; renderProgress(); };
+
+function renderProgress() {
+  const q = $("progFilter").value;
+  const list = sessions.filter((s) => !q || s.question === q);
+  const withContent = list.filter((s) => s.content && s.content.overall != null);
+  const dChange = change(list.map((s) => s.overall));
+  const cChange = change(list.map((s) => s.content?.overall ?? null));
+
+  $("progSub").textContent = `${list.length} answer${list.length === 1 ? "" : "s"} since ${fmtDay(list[0].at)}` +
+    (q ? " to this question." : ".") + (list.length < 2 ? " Score another answer to start seeing a trend." : "");
+
+  // Headline tiles: change in delivery, change in content, biggest gain, focus area
+  const rows = DELIVERY_P.map((p) => ({ ...p, ch: change(list.map((s) => s.delivery[p.key])), latest: [...list].reverse().find((s) => s.delivery[p.key] != null)?.delivery[p.key] }));
+  const ranked = rows.filter((r) => r.ch).sort((a, b) => b.ch.delta - a.ch.delta);
+  const weakest = rows.filter((r) => r.latest != null).sort((a, b) => a.latest - b.latest)[0];
+  const tile = (label, big, cls, sub) => `<div class="delta"><span class="label-l muted">${label}</span><b class="${cls}">${big}</b><span class="body-s muted">${sub}</span></div>`;
+  $("progDeltas").innerHTML =
+    (dChange ? tile("Delivery", signed(dChange.delta), dirClass(dChange.delta), `${dChange.first} → ${dChange.last}, average of first and last ${dChange.n}`)
+             : tile("Delivery", list[list.length - 1].overall, "flat", "Your first score")) +
+    (cChange ? tile("Content", signed(cChange.delta), dirClass(cChange.delta), `${cChange.first} → ${cChange.last}, from the AI coach`)
+             : withContent.length ? tile("Content", withContent[withContent.length - 1].content.overall, "flat", "From the AI coach") : "") +
+    (ranked.length && ranked[0].ch.delta > 0 ? tile("Most improved", esc(ranked[0].name), "up", `${signed(ranked[0].ch.delta)} points`) : "") +
+    (weakest ? tile("Focus next", esc(weakest.name), "flat", `Latest score ${weakest.latest}`) : "");
+
+  drawTrend(list);
+  drawMatrix(list, withContent.length > 0);
+  renderSession();
+}
+
+function drawTrend(list) {
+  const svg = $("progTrend"), W = 1000, H = 200, L = 36, R = 16, T = 12, B = 24;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = (i) => list.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (list.length - 1);
+  const y = (v) => T + (1 - v / 100) * (H - T - B);
+  let g = "";
+  // band boundaries
+  [40, 55, 70, 85].forEach((v) => { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--outline-variant)" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>
+    <text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--on-surface-variant)">${v}</text>`; });
+  const line = (vals, color) => {
+    const pts = vals.map((v, i) => v == null ? null : [x(i), y(v)]);
+    let d = "", pen = false;
+    pts.forEach((p) => { if (!p) { pen = false; return; } d += (pen ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); pen = true; });
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
+      pts.map((p, i) => p ? `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${color}"><title>${fmtWhen(list[i].at)}: ${vals[i]}</title></circle>` : "").join("");
+  };
+  const content = list.map((s) => s.content?.overall ?? null);
+  const hasContent = content.some((v) => v != null);
+  g += line(list.map((s) => s.overall), "var(--primary)");
+  if (hasContent) g += line(content, "var(--tertiary)");
+  svg.innerHTML = g;
+  $("progLegend").innerHTML = `<span><i style="background:var(--primary)"></i>Delivery score</span>` +
+    (hasContent ? `<span><i style="background:var(--tertiary)"></i>Content score (AI coach)</span>` : "") +
+    `<span>Dashed lines mark the band edges</span>`;
+}
+
+function drawMatrix(list, hasContent) {
+  const cell = (v) => v == null ? `<td class="cell none" aria-label="not scored">–</td>`
+    : `<td class="cell" style="background:${BAND(scoreBand(v)).bg};color:${BAND(scoreBand(v)).fg}">${v}</td>`;
+  const sum = (vals) => {
+    const c = change(vals), best = Math.max(...vals.filter((v) => v != null));
+    return `<td class="sum ${dirClass(c?.delta)}">${c ? signed(c.delta) : "–"}</td><td class="sum">${isFinite(best) ? best : "–"}</td>`;
+  };
+  const row = (name, vals, cls = "") => `<tr class="${cls}"><td class="rowh">${esc(name)}</td>${vals.map(cell).join("")}${sum(vals)}</tr>`;
+  const group = (name) => `<tr class="group"><td class="rowh">${name}</td><td colspan="${list.length + 2}"></td></tr>`;
+  let h = `<thead><tr><th class="rowh"></th>${list.map((s, i) =>
+    `<th><button type="button" class="col${s.id === selSession ? " sel" : ""}" data-id="${s.id}" title="${esc(s.question || "No question recorded")}">${fmtDay(s.at)}<br>#${sessions.indexOf(s) + 1}</button></th>`).join("")}
+    <th class="sum">Change</th><th class="sum">Best</th></tr></thead><tbody>`;
+  h += group("Delivery");
+  h += row("Overall", list.map((s) => s.overall), "total");
+  DELIVERY_P.forEach((p) => { h += row(p.name, list.map((s) => s.delivery[p.key])); });
+  if (hasContent) {
+    h += group("Content (AI coach)");
+    h += row("Overall", list.map((s) => s.content?.overall ?? null), "total");
+    CONTENT_P.forEach((p) => { h += row(p.name, list.map((s) => s.content?.scores?.[p.key] ?? null)); });
+  }
+  $("progMatrix").innerHTML = h + "</tbody>";
+  $("progMatrix").querySelectorAll("button.col").forEach((b) => b.onclick = () => { selSession = selSession === b.dataset.id ? null : b.dataset.id; renderProgress(); });
+  const wrap = $("progMatrix").parentElement; wrap.scrollLeft = wrap.scrollWidth;
+}
+
+function renderSession() {
+  const s = sessions.find((x) => x.id === selSession), box = $("progSess");
+  if (!s) { box.classList.add("hidden"); return; }
+  const m = s.metrics || {};
+  const facts = [fmt(s.duration), m.wpm != null && `${Math.round(m.wpm)} wpm`, m.fillers_per_min != null && `${m.fillers_per_min} fillers/min`,
+    m.hedges_per_100w != null && `${m.hedges_per_100w} hedges/100 words`].filter(Boolean).join(", ");
+  box.innerHTML = `<p class="body-m"><b>${fmtWhen(s.at)}</b>: ${esc(s.question || "No question recorded")}<br><span class="muted">${facts}</span></p>
+    <button type="button" class="btn text sl" id="sessDel">Delete this answer</button>`;
+  box.classList.remove("hidden");
+  $("sessDel").onclick = async () => {
+    const res = await fetch("/api/history/" + s.id, { method: "DELETE" });
+    if (!res.ok) { snack("Couldn't delete that answer."); return; }
+    selSession = null; snack("Answer removed from your history"); loadProgress();
+  };
+}
+
+$("progChip").onclick = () => $("progressBox").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const clearDlg = $("clearDlg");
+$("progClear").onclick = () => clearDlg.showModal();
+$("clearCancel").onclick = () => clearDlg.close();
+$("clearConfirm").onclick = async () => {
+  const res = await fetch("/api/history", { method: "DELETE" });
+  clearDlg.close();
+  if (!res.ok) { snack("Couldn't clear your history."); return; }
+  selSession = null; snack("Score history cleared"); loadProgress();
+};
+loadProgress();
 
 // --- Rubric reference --------------------------------------------------------
 fetch("/api/rubric").then((r) => r.json()).then((rb) => {

@@ -29,12 +29,13 @@ CONTENT_PARAMETERS = [
      "question": "Does it get to the point without padding?"},
 ]
 
-RUBRIC_TEXT = """Score each parameter 0-100 using these anchors:
-- relevance: 90+ answers exactly what was asked and stays on it. 60 answers a nearby question or drifts for a while. 30 mostly misses the question.
-- structure: 90+ clear Situation, Task, Action, Result in order, easy to follow. 60 the parts are there but jumbled or the result is buried. 30 no discernible structure.
-- specificity: 90+ concrete details, names of tools or methods, numbers, and the speaker's own actions in the first person. 60 some detail but generic phrases ("various stakeholders", "we worked hard"). 30 entirely vague.
-- impact: 90+ a clear, ideally quantified outcome plus a lesson or reflection. 60 an outcome is implied but not stated, or no lesson. 30 no outcome at all.
-- concision: 90+ every sentence earns its place; fits a 1-2 minute answer. 60 noticeable padding, repetition or a long run-up. 30 rambling."""
+RUBRIC_TEXT = """For each parameter, first find the evidence, then write the feedback, then pick a band from 1 to 5 by matching the answer to these descriptions. Judge each parameter on its own: they usually differ.
+- relevance: 5 answers exactly what was asked and stays on it the whole time. 3 answers it but drifts or spends long on background. 1 mostly answers a different question.
+- structure: 5 clear Situation, Task, Action and Result in order, easy to follow. 3 the parts are there but jumbled, or the result is buried or rushed. 1 no discernible structure.
+- specificity: 5 concrete details, tools or methods, numbers, and the speaker's own actions in the first person. 3 a few specifics mixed with generic phrases ("various stakeholders", "we worked hard"). 1 entirely vague.
+- impact: 5 a clear, quantified outcome plus a lesson or reflection. 3 an outcome is stated but not quantified, or there's no lesson. 1 no outcome at all.
+- concision: 5 every sentence earns its place, nothing to cut. 3 some padding, filler phrases or a long run-up. 1 rambling.
+Use 4 and 2 for answers between those descriptions."""
 
 SYSTEM_PROMPT = f"""You are an experienced interview and public-speaking coach. You get the transcript of a spoken answer to an interview question, plus measurements of how it was delivered (pace, fillers, hedges, pitch). Assess the content of the answer and give practical coaching.
 
@@ -53,10 +54,23 @@ Rules:
 
 
 class ContentScore(BaseModel):
-    key: ContentKey
-    score: int = Field(description="0-100, using the anchors in the rubric")
-    evidence: list[str] = Field(description="1-2 short exact quotes (3-20 words) from the transcript that justify the score")
+    # Field order matters: the model writes evidence and feedback before choosing the band.
+    evidence: list[str] = Field(description="1-2 short exact quotes (3-20 words) from the transcript")
     feedback: str = Field(description="At most 25 words, addressed to 'you'")
+    band: Literal[1, 2, 3, 4, 5] = Field(description="Band from the rubric descriptions")
+
+
+# Band -> 0-100 score, at the middle of each band's range in rubric.BANDS.
+BAND_SCORE = {5: 92, 4: 77, 3: 62, 2: 47, 1: 25}
+
+
+class ContentScores(BaseModel):
+    """One required field per parameter, so no model can skip or repeat one."""
+    relevance: ContentScore
+    structure: ContentScore
+    specificity: ContentScore
+    impact: ContentScore
+    concision: ContentScore
 
 
 class Fix(BaseModel):
@@ -67,7 +81,7 @@ class Fix(BaseModel):
 
 class CoachReport(BaseModel):
     summary: str = Field(description="Two sentences: the overall impression and the single biggest improvement")
-    scores: list[ContentScore] = Field(description="Exactly one entry per parameter")
+    scores: ContentScores
     strengths: list[str] = Field(description="Up to 3 things that worked")
     delivery_links: list[str] = Field(description="Full sentences, each linking one delivery measurement to a specific moment in the answer")
     fixes: list[Fix]
@@ -83,6 +97,7 @@ class CoachRequest(BaseModel):
     rubric: dict               # delivery rubric result (overall + parameters)
     metrics: dict
     counts: dict
+    session_id: str | None = None  # links the content score to the saved history entry
 
 
 def _norm(s: str) -> str:
@@ -154,9 +169,7 @@ def finalize(report: CoachReport, req: CoachRequest) -> dict:
         n = _norm(q)
         return len(n) >= 3 and len(n.split()) <= 30 and n in transcript
 
-    by_key = {}
-    for s in report.scores:
-        by_key.setdefault(s.key, s)  # first entry wins if the model repeats a key
+    by_key = {p["key"]: getattr(report.scores, p["key"], None) for p in CONTENT_PARAMETERS}
 
     params, dropped = [], 0
     for p in CONTENT_PARAMETERS:
@@ -164,7 +177,7 @@ def finalize(report: CoachReport, req: CoachRequest) -> dict:
         if s is None:
             params.append({**p, "score": None, "band": None, "label": "Not scored", "evidence": [], "feedback": ""})
             continue
-        score = max(0, min(100, int(s.score)))
+        score = BAND_SCORE[int(s.band)]
         good = [q for q in s.evidence if in_transcript(q)]
         dropped += len(s.evidence) - len(good)
         band, label = band_for(score)

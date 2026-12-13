@@ -1,10 +1,33 @@
 # Confidence Coach
 
-Practice answering interview questions out loud and get feedback on **how** you said it, not just what you said. Record or upload an answer, and Confidence Coach scores five delivery parameters on a 1–5 rubric: confidence, authority, fluency, pace and vocal variety. You also get your transcript with fillers and hedges highlighted, a pitch and loudness chart, and one practical tip per parameter.
+**Practise interview answers out loud and find out how you actually sound: steady or shaky, certain or hedging. Free, open source, and private.**
 
-It's free, open source (MIT), and runs **entirely on your own computer**. Your recordings are never uploaded anywhere.
+## The gap
 
-An optional **AI coach** also reads your transcript. It scores what you said (relevance, structure, specificity, impact, concision), points out specific lines to change, writes a stronger version of your answer, and suggests the likely follow-up question. You choose where it runs: a free local model through Ollama, Claude, or any OpenAI-compatible API.
+Interviewers judge how you say something as well as what you say. A trembling voice, statements that rise at the end like questions, sentences that fade out, and a run of "I think" and "kind of" can make a strong answer sound unsure. Most candidates never hear this in themselves, because the usual ways to practise don't catch it:
+
+- **Practising alone or with a friend** gives you impressions, not measurements, and nothing to compare against next week.
+- **Content-feedback tools** transcribe your answer and comment on the words. They don't listen to your voice.
+- **Speech-coaching apps** count filler words and check your pace, which is useful. But in the tools we looked at, the signs of nerves (a shaky voice, uptalk, trailing off) were rarely measured. Scores came as a single number without the working behind it, and most of these apps are cloud services or subscriptions.
+
+So there's no free tool that measures the vocal signs of confidence, shows exactly why you got your score, keeps your recordings on your own machine, and ties how you sounded to what you said.
+
+## How Confidence Coach closes it
+
+| What's missing | What Confidence Coach does |
+| --- | --- |
+| Nervousness is heard but not measured | Measures voice shakiness (jitter and shimmer), sentences that trail off, uptalk on statements, and hedging phrases, alongside fillers, pauses and pace |
+| Scores you can't check | Every score breaks down into the measures behind it, with the target you need to hit. The full rubric is published below, and you can change the thresholds yourself |
+| Your voice goes to someone's server | Runs entirely on your computer. Audio is deleted as soon as it's scored |
+| Delivery and content judged separately | An optional AI coach reads your transcript next to your delivery scores. It shows where nerves and weak content overlap, points out specific lines to change, and writes a stronger version of your answer |
+| Generic practice prompts | Uses your own questions: the ones you expect in your next interview |
+| Cost | Free and MIT-licensed. The AI coach can run on a free local model |
+
+## What you get
+
+Record or upload an answer, and Confidence Coach scores five delivery parameters on a 1–5 rubric: confidence, authority, fluency, pace and vocal variety. You also get your transcript with fillers and hedges highlighted, a pitch and loudness chart, and one practical tip per parameter.
+
+The optional **AI coach** scores what you said (relevance, structure, specificity, impact, concision), quotes the exact lines to change, writes a stronger version of your answer, and suggests the likely follow-up question. You choose where it runs: a free local model through Ollama, Claude, or any OpenAI-compatible API.
 
 ## Install and run
 
@@ -56,6 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 1. Pick a question from the bank, or add your own with **Add your own question**.
 2. Tap the mic and answer for 1–3 minutes, then tap again to stop. (Or upload a recording: most audio formats work.)
 3. Press **Score my answer**.
+4. Open **Progress** in the top bar to see how your scores change over time. A matrix shows every parameter for every answer, along with how much each has changed and your best score. You can filter it to a single question.
 
 Recording needs microphone permission. Browsers only allow it on `localhost` or HTTPS, so open the app at `http://localhost:8765` rather than your computer's IP address.
 
@@ -78,8 +102,8 @@ The coach's quotes are checked against your transcript, and any quote that isn't
 
 ## Privacy
 
-- Audio is processed on your computer and deleted as soon as it's scored. Nothing is stored or sent anywhere.
-- Your own questions and settings are saved in `~/.confidence-coach/`.
+- Audio is processed on your computer and deleted as soon as it's scored. It's never stored or sent anywhere.
+- Your own questions, settings and score history are saved in `~/.confidence-coach/`. The history keeps each answer's scores, a few measurements (such as words per minute) and the question, but no audio and no transcript. You can delete one answer or clear it all from the progress view.
 - Without the AI coach, the only network requests are the one-time speech model download from Hugging Face and the page's font (Google Sans Flex from Google Fonts). Without internet, the page falls back to a system font.
 - With the AI coach on a local model, nothing else leaves your computer (apart from downloading the model). With a hosted option, the transcript and delivery measurements of each answer you score are sent to that provider.
 - The app only listens on `localhost`, so other devices on your network can't open it or use your saved API keys.
@@ -117,7 +141,8 @@ All thresholds live in `confidence_coach/rubric.py`. They are first-pass values 
 - `confidence_coach/coach.py` is the AI coach: the content rubric, the prompt, and the check that drops quotes not found in the transcript.
 - `confidence_coach/llm.py` talks to Ollama, Claude (Anthropic SDK, with structured outputs) and OpenAI-compatible APIs through one small interface.
 - `confidence_coach/settings.py` stores the coach settings and API keys.
-- `confidence_coach/server.py` is the FastAPI app: `POST /api/analyze`, `GET /api/rubric`, `/api/questions`, `/api/llm/*` and `POST /api/coach`.
+- `confidence_coach/history.py` saves each answer's scores for the progress view.
+- `confidence_coach/server.py` is the FastAPI app: `POST /api/analyze`, `GET /api/rubric`, `/api/questions`, `/api/llm/*`, `/api/history` and `POST /api/coach`.
 - `confidence_coach/static/index.html` is the record-and-report page.
 
 Contributions are welcome, especially threshold calibration against real ratings.

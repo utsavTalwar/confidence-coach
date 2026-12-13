@@ -10,12 +10,12 @@ from pathlib import Path
 import json
 import uuid
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, StreamingResponse
 
-from . import llm, settings
+from . import history, llm, settings
 from .analyzer import AnalysisError, analyze, get_model
 from .coach import CONTENT_PARAMETERS, SYSTEM_PROMPT, CoachReport, CoachRequest, build_prompt, finalize
 from .rubric import rubric_reference, score_all
@@ -45,7 +45,7 @@ def rubric() -> dict:
 
 
 @app.post("/api/analyze")
-async def analyze_endpoint(audio: UploadFile = File(...)) -> dict:
+async def analyze_endpoint(audio: UploadFile = File(...), question: str = Form("")) -> dict:
     data = await audio.read()
     if not data:
         raise HTTPException(400, "Empty upload.")
@@ -64,7 +64,28 @@ async def analyze_endpoint(audio: UploadFile = File(...)) -> dict:
     finally:
         os.unlink(path)
     result["rubric"] = score_all(result["metrics"])
+    result["session_id"] = history.add(question, result)
     return result
+
+
+# --- Score history for the progress view ---------------------------------------
+
+@app.get("/api/history")
+def get_history() -> list[dict]:
+    return history.list_sessions()
+
+
+@app.delete("/api/history/{session_id}")
+def delete_session(session_id: str) -> dict:
+    if not history.delete(session_id):
+        raise HTTPException(404, "Session not found.")
+    return {"ok": True}
+
+
+@app.delete("/api/history")
+def clear_history() -> dict:
+    history.clear()
+    return {"ok": True}
 
 
 
@@ -190,4 +211,6 @@ async def coach_endpoint(req: CoachRequest) -> dict:
     out = finalize(report, req)
     out["provider"] = provider
     out["model"] = cfg[provider]["model"]
+    if req.session_id:
+        history.attach_content(req.session_id, out, out["model"])
     return out

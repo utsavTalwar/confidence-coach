@@ -12,7 +12,8 @@ WORKDIR /src
 # changes reuse this cached layer.
 COPY pyproject.toml README.md LICENSE ./
 RUN mkdir confidence_coach && echo '__version__ = "0.0.0"' > confidence_coach/__init__.py \
- && pip wheel --wheel-dir /wheels . && rm /wheels/confidence_coach-0.0.0-*.whl && rm -r confidence_coach
+ && pip wheel --wheel-dir /wheels . && rm /wheels/confidence_coach-0.0.0-*.whl \
+ && rm -rf confidence_coach build *.egg-info
 COPY confidence_coach ./confidence_coach
 RUN pip wheel --no-deps --wheel-dir /wheels .
 
