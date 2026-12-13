@@ -31,6 +31,18 @@ The optional **AI coach** scores what you said (relevance, structure, specificit
 
 ## Install and run
 
+### Quick setup (macOS and Linux)
+
+One command installs everything and starts the app:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/utsavTalwar/confidence-coach/main/install.sh | bash
+```
+
+Or, from a clone, run `./install.sh`. The script finds Python 3.10 or newer (and tells you how to get it if it's missing). It installs Confidence Coach into its own folder, `~/.confidence-coach-app`, and adds a `confidence-coach` command to `~/.local/bin`. Nothing is installed system-wide. Run it again to update. Use `./install.sh --no-run` to install without starting the app.
+
+### Manual setup
+
 You need **Python 3.10 or newer**. Check which version you have:
 
 ```bash

@@ -33,10 +33,10 @@ classifiers = [
 confidence-coach = "confidence_coach.__main__:main"
 
 [tool.setuptools]
-packages = ["confidence_coach"]
+packages = ["confidence_coach", "confidence_coach.static"]
 
 [tool.setuptools.dynamic]
 version = { attr = "confidence_coach.__version__" }
 
 [tool.setuptools.package-data]
-confidence_coach = ["static/*"]
+"confidence_coach.static" = ["*.html"]
