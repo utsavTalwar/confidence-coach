@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="arch" name="Architecture">
+    <mxGraphModel dx="1100" dy="640" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Boundaries -->
+        <mxCell id="computer" value="Your computer (or Docker)" style="rounded=1;arcSize=3;dashed=1;fillColor=#F4FBF8;strokeColor=#6F7977;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=14;fontColor=#161D1B;html=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="820" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cloud" value="Internet (optional)" style="rounded=1;arcSize=4;dashed=1;fillColor=#F5F5F5;strokeColor=#9E9E9E;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=14;fontColor=#161D1B;html=0;" vertex="1" parent="1">
+          <mxGeometry x="880" y="80" width="260" height="380" as="geometry" />
+        </mxCell>
+
+        <!-- Browser -->
+        <mxCell id="browser" value="Browser page&#xa;index.html&#xa;&#xa;Record or upload an answer&#xa;See scores and coaching&#xa;Track progress over time" style="rounded=1;arcSize=8;fillColor=#CCE5FF;strokeColor=#456179;fontSize=12;fontColor=#001E31;verticalAlign=middle;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="180" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Server -->
+        <mxCell id="server" value="FastAPI server (server.py), localhost:8765" style="rounded=1;arcSize=3;fillColor=#E8EFEC;strokeColor=#006A60;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=13;fontColor=#00201C;html=0;" vertex="1" parent="1">
+          <mxGeometry x="340" y="70" width="460" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="analyzer" value="analyzer.py&#xa;Transcribes the answer,&#xa;measures the voice&#xa;(faster-whisper, Parselmouth)" style="rounded=1;fillColor=#FFFFFF;strokeColor=#006A60;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="360" y="120" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="rubric" value="rubric.py&#xa;Delivery scores&#xa;5 parameters, bands 1–5" style="rounded=1;fillColor=#FFFFFF;strokeColor=#006A60;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="590" y="120" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="coach" value="coach.py&#xa;Content rubric, prompt,&#xa;checks quotes are real" style="rounded=1;fillColor=#FFFFFF;strokeColor=#006A60;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="360" y="230" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="llm" value="llm.py&#xa;One interface for&#xa;every AI provider" style="rounded=1;fillColor=#FFFFFF;strokeColor=#006A60;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="590" y="230" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="store" value="settings.py, history.py&#xa;Save settings, keys&#xa;and score history" style="rounded=1;fillColor=#FFFFFF;strokeColor=#006A60;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="360" y="330" width="190" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Local data and model -->
+        <mxCell id="data" value="~/.confidence-coach&#xa;questions, settings,&#xa;history (no audio)" style="shape=cylinder3;boundedLbl=1;size=12;fillColor=#FFDEA6;strokeColor=#7A5900;fontSize=12;fontColor=#261900;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="360" y="490" width="190" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ollama" value="Ollama&#xa;Local AI model&#xa;(optional)" style="rounded=1;fillColor=#97F7B4;strokeColor=#006D3A;fontSize=12;fontColor=#00210E;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="590" y="500" width="190" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Cloud services -->
+        <mxCell id="claude" value="Claude API&#xa;(Anthropic)" style="rounded=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="910" y="130" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="openai" value="OpenAI-compatible API&#xa;(OpenAI, Groq, OpenRouter…)" style="rounded=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="910" y="235" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="hf" value="Hugging Face&#xa;Whisper model,&#xa;downloaded once" style="rounded=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=12;fontColor=#161D1B;html=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="910" y="350" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Flows -->
+        <mxCell id="e1" value="audio, question" style="endArrow=block;endFill=1;strokeColor=#456179;strokeWidth=2;fontSize=11;html=0;labelBackgroundColor=#F4FBF8;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.275;entryDx=0;entryDy=0;" edge="1" parent="1" source="browser" target="server">
+          <mxGeometry relative="1" y="-12" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="scores, coaching" style="endArrow=block;endFill=1;strokeColor=#456179;strokeWidth=2;fontSize=11;html=0;labelBackgroundColor=#F4FBF8;exitX=0;exitY=0.414;exitDx=0;exitDy=0;entryX=1;entryY=0.707;entryDx=0;entryDy=0;" edge="1" parent="1" source="server" target="browser">
+          <mxGeometry relative="1" y="12" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;endFill=1;strokeColor=#006A60;fontSize=11;html=0;labelBackgroundColor=#E8EFEC;" edge="1" parent="1" source="analyzer" target="rubric">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=block;endFill=1;strokeColor=#006A60;fontSize=11;html=0;labelBackgroundColor=#E8EFEC;" edge="1" parent="1" source="coach" target="llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=block;endFill=1;strokeColor=#7A5900;html=0;" edge="1" parent="1" source="store" target="data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="transcript + scores" style="endArrow=block;endFill=1;strokeColor=#006D3A;fontSize=11;html=0;labelBackgroundColor=#F4FBF8;" edge="1" parent="1" source="llm" target="ollama">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="or" style="endArrow=block;endFill=1;dashed=1;strokeColor=#757575;fontSize=11;html=0;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" edge="1" parent="1" source="llm" target="claude">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="or" style="endArrow=block;endFill=1;dashed=1;strokeColor=#757575;fontSize=11;html=0;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.75;exitDx=0;exitDy=0;" edge="1" parent="1" source="llm" target="openai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="first run" style="endArrow=block;endFill=1;dashed=1;strokeColor=#757575;fontSize=11;html=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="server" target="hf">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="840" y="390"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

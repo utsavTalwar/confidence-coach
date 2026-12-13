@@ -169,6 +169,10 @@ All thresholds live in `confidence_coach/rubric.py`. They are first-pass values 
 
 ## How it works
 
+![Architecture: the browser page talks to a local FastAPI server, which scores the voice, optionally asks an AI model to coach the content, and saves settings and history on your computer](docs/architecture.svg)
+
+To edit the diagram, open [docs/architecture.drawio](docs/architecture.drawio) in [draw.io](https://app.diagrams.net), then export it as SVG over `docs/architecture.svg`.
+
 - `confidence_coach/analyzer.py` decodes the audio (PyAV) and transcribes it with word timings (faster-whisper). It measures pitch, loudness, jitter and shimmer with Parselmouth (Praat), then computes the raw metrics.
 - `confidence_coach/rubric.py` holds the rubric (thresholds, weights, band descriptors, tips) and the scoring. Change the thresholds here to tune it.
 - `confidence_coach/coach.py` is the AI coach: the content rubric, the prompt, and the check that drops quotes not found in the transcript.
