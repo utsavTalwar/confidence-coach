@@ -31,6 +31,49 @@ Record or upload an answer, and Confidence Coach scores five delivery parameters
 
 The optional **AI coach** scores what you said (relevance, structure, specificity, impact, concision), quotes the exact lines to change, writes a stronger version of your answer, and suggests the likely follow-up question. You choose where it runs: a free local model through Ollama, Claude, or any OpenAI-compatible API.
 
+## Screenshots
+
+<details>
+<summary>See every part of the app</summary>
+
+Pick or add a question, then record or upload your answer.
+
+<img src="docs/screenshots/01-practice.png" alt="The practice card with a question picker, a record button, upload, and a Score my answer button" width="720">
+
+Your overall delivery score, with the five parameters at a glance.
+
+<img src="docs/screenshots/02-delivery-score.png" alt="Overall delivery score of 63 with bars for confidence, authority, fluency, pace and vocal variety" width="720">
+
+The optional AI coach: content scores with quotes from your answer, what worked, lines to change, how your voice and words connect, a stronger version of your answer, and the likely follow-up question.
+
+<img src="docs/screenshots/03-ai-coach.png" alt="AI coach card with a content score of 76, five content parameter cards with quotes, suggested rewrites and a follow-up question" width="720">
+
+Each delivery parameter, broken down into the measures behind it, with the target for full marks and a tip.
+
+<img src="docs/screenshots/04-delivery-parameters.png" alt="Five delivery parameter cards listing measures such as jitter, uptalk, fillers per minute and words per minute" width="720">
+
+Your pitch and loudness over the whole answer.
+
+<img src="docs/screenshots/05-pitch-and-loudness.png" alt="Chart of pitch and loudness over time" width="720">
+
+Your transcript, with fillers, hedges, repeated words and long pauses marked.
+
+<img src="docs/screenshots/06-transcript.png" alt="Transcript with filler words, hedges and pauses highlighted, and counts below" width="720">
+
+Progress over time: what changed, a trend chart, and a matrix of every score for every answer. (This screenshot uses sample history.)
+
+<img src="docs/screenshots/07-progress.png" alt="Progress view with change tiles, a trend line and a colour-coded score matrix" width="720">
+
+The full rubric, so you can see exactly how each band is defined.
+
+<img src="docs/screenshots/08-rubric.png" alt="Rubric table describing bands 1 to 5 for each parameter and the measures behind them" width="720">
+
+Choose where the AI coach runs: a local model, Claude, another hosted API, or not at all.
+
+<img src="docs/screenshots/09-ai-coach-setup.png" alt="AI coach setup dialog with options for a local model, Claude, another hosted API, or not now" width="720">
+
+</details>
+
 ## Install and run
 
 ### Quick setup (macOS and Linux)
